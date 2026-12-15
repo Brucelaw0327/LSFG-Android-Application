@@ -24,9 +24,8 @@ android {
         versionCode = 7
         versionName = "0.1.5"
 
-        // ABI filtering is handled by the splits { abi } block below (which
-        // both restricts the build set to arm64-v8a/x86_64 and emits per-ABI
-        // APKs). Setting ndk.abiFilters here as well is a Gradle conflict
+        // ABI filtering is handled by the splits { abi } block below (arm64-v8a
+        // only). Setting ndk.abiFilters here as well is a Gradle conflict
         // ("ndk abiFilters cannot be present when splits abi filters are set")
         // and is redundant — the splits filters already gate which ABIs the
         // NDK toolchain ever gets invoked for.
@@ -120,7 +119,7 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "x86_64")
+            include("arm64-v8a")
             isUniversalApk = false
         }
     }

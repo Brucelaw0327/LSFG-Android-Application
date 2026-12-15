@@ -5,94 +5,162 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Reach into the Linux project tree for sources we want to reuse as-is.
+# Reach into the Linux project tree for the DXVK DXBC translator used by the
+# Rust lsfg-shader crate through the minimal dxbc_c_abi.cpp shim.
 set(LSFG_ROOT "${CMAKE_SOURCE_DIR}/../../../../../lsfg-vk-android")
-if(NOT EXISTS "${LSFG_ROOT}/framegen/CMakeLists.txt")
-    message(FATAL_ERROR "Can't find lsfg-vk sources at ${LSFG_ROOT}. Did you clone the submodules?")
+if(NOT EXISTS "${LSFG_ROOT}/thirdparty/dxbc/CMakeLists.txt")
+    message(FATAL_ERROR "Can't find lsfg-vk dxbc sources at ${LSFG_ROOT}. Did you clone the submodules?")
+endif()
+
+if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
+    message(FATAL_ERROR "LSFG-Android only supports arm64-v8a (got ANDROID_ABI=${ANDROID_ABI})")
 endif()
 
 # -----------------------------------------------------------------------------
-# volk — Vulkan loader. On Android we enable the Android surface platform.
-# We avoid add_subdirectory() because volk's default install/include rules get
-# in the way; compiling the two-file library directly is trivial.
-# -----------------------------------------------------------------------------
-add_library(volk STATIC "${LSFG_ROOT}/thirdparty/volk/volk.c")
-target_include_directories(volk PUBLIC "${LSFG_ROOT}/thirdparty/volk")
-target_compile_definitions(volk PUBLIC VK_USE_PLATFORM_ANDROID_KHR=1)
-
-# -----------------------------------------------------------------------------
-# pe-parse — PE/COFF parser. We skip the upstream CMakeLists (it requires ICU)
-# and build the minimal translation units ourselves, substituting our own
-# UTF-16 → UTF-8 helper from unicode_minimal.cpp.
-# -----------------------------------------------------------------------------
-set(PEPARSE_DIR "${LSFG_ROOT}/thirdparty/pe-parse/pe-parser-library")
-add_library(pe-parse STATIC
-    "${PEPARSE_DIR}/src/buffer.cpp"
-    "${PEPARSE_DIR}/src/parse.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/unicode_minimal.cpp"
-)
-target_include_directories(pe-parse PUBLIC "${PEPARSE_DIR}/include")
-target_compile_features(pe-parse PUBLIC cxx_std_17)
-
-# -----------------------------------------------------------------------------
-# dxbc — DXVK's DXBC → SPIR-V translator (static lib). Upstream CMake is clean
-# enough to add_subdirectory without changes.
+# dxbc — DXVK's DXBC → SPIR-V translator.
 # -----------------------------------------------------------------------------
 add_subdirectory("${LSFG_ROOT}/thirdparty/dxbc" "${CMAKE_BINARY_DIR}/dxbc" EXCLUDE_FROM_ALL)
 
 # -----------------------------------------------------------------------------
-# framegen — the Vulkan frame-generation pipeline. Reused verbatim.
-#
-# Tell Gradle's externalNativeBuild task that this project's "input set"
-# extends into the submodule sources. Without this, AGP's incremental build
-# only watches files under app/src/main/cpp/ and silently skips re-running
-# CMake when files in ../../../../../lsfg-vk-android/framegen/src change —
-# leaving the cached lsfg-vk-framegen.a in place even after a real source
-# edit. CMAKE_CONFIGURE_DEPENDS makes the configure step depend on every
-# .cpp/.hpp under the framegen tree, so any edit there triggers a full
-# regeneration on the next build.
+# Rust crates — complete native implementation (shader extraction/loading,
+# framegen, post-processing, Vulkan probe/session/render loop, logging, NNAPI).
+# arm64-v8a only; the Rust toolchain and aarch64-linux-android std must be
+# installed.
 # -----------------------------------------------------------------------------
-file(GLOB_RECURSE FRAMEGEN_WATCH_SOURCES CONFIGURE_DEPENDS
-    "${LSFG_ROOT}/framegen/src/*.cpp"
-    "${LSFG_ROOT}/framegen/src/*.hpp"
-    "${LSFG_ROOT}/framegen/include/*.hpp"
-    "${LSFG_ROOT}/framegen/public/*.hpp"
-    "${LSFG_ROOT}/framegen/v3.1_src/*.cpp"
-    "${LSFG_ROOT}/framegen/v3.1p_src/*.cpp"
-)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    ${FRAMEGEN_WATCH_SOURCES}
-)
-add_subdirectory("${LSFG_ROOT}/framegen" "${CMAKE_BINARY_DIR}/framegen" EXCLUDE_FROM_ALL)
+set(LSFG_RUST_ROOT "${CMAKE_SOURCE_DIR}/../../../../../rust")
+set(LSFG_RUST_TARGET "aarch64-linux-android")
+
+find_program(CARGO_EXECUTABLE cargo REQUIRED)
+find_program(RUSTC_EXECUTABLE rustc REQUIRED)
+execute_process(COMMAND "${RUSTC_EXECUTABLE}" --print sysroot
+    OUTPUT_VARIABLE LSFG_RUST_SYSROOT OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT EXISTS "${LSFG_RUST_SYSROOT}/lib/rustlib/${LSFG_RUST_TARGET}/lib")
+    message(FATAL_ERROR "Rust std for ${LSFG_RUST_TARGET} is not installed (run: rustup target add ${LSFG_RUST_TARGET})")
+endif()
+
+message(STATUS "lsfg-rust: building Rust crates for ${LSFG_RUST_TARGET}")
+set(LSFG_SHADER_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_shader.a")
+set(LSFG_FRAMEGEN_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_framegen.a")
+set(LSFG_POSTPROCESS_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_postprocess.a")
+set(LSFG_VK_PROBE_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_vk_probe.a")
+set(LSFG_NNAPI_NPU_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_nnapi_npu.a")
+set(LSFG_LOG_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_log.a")
+set(LSFG_AHB_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_ahb.a")
+set(LSFG_GPU_POST_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_gpu_postprocess.a")
+set(LSFG_RENDER_UTILS_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_render_utils.a")
+set(LSFG_NNAPI_POST_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_nnapi_postprocess.a")
+set(LSFG_NATIVE_RUST_LIB "${LSFG_RUST_ROOT}/target/${LSFG_RUST_TARGET}/release/liblsfg_native.a")
+string(TOUPPER "${LSFG_RUST_TARGET}" _RUST_TARGET_UPPER)
+string(REPLACE "-" "_" _RUST_TARGET_UPPER "${_RUST_TARGET_UPPER}")
+file(GLOB_RECURSE LSFG_RUST_SOURCES CONFIGURE_DEPENDS
+    "${LSFG_RUST_ROOT}/lsfg-shader/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-shader/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-shader/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-framegen/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-framegen/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-framegen/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-postprocess/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-postprocess/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-postprocess/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-vk-probe/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-vk-probe/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-vk-probe/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-nnapi-npu/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-nnapi-npu/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-nnapi-npu/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-log/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-log/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-log/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-ahb/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-ahb/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-ahb/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-gpu-postprocess/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-gpu-postprocess/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-gpu-postprocess/include/*.h"
+    "${CMAKE_SOURCE_DIR}/gpu_postprocess.spv"
+    "${LSFG_RUST_ROOT}/lsfg-render-utils/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-render-utils/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-render-utils/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-nnapi-postprocess/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-nnapi-postprocess/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-nnapi-postprocess/include/*.h"
+    "${LSFG_RUST_ROOT}/lsfg-native/src/*.rs"
+    "${LSFG_RUST_ROOT}/lsfg-native/Cargo.toml"
+    "${LSFG_RUST_ROOT}/lsfg-native/include/*.h"
+    "${LSFG_RUST_ROOT}/Cargo.toml")
+add_custom_command(
+    OUTPUT "${LSFG_SHADER_RUST_LIB}" "${LSFG_FRAMEGEN_RUST_LIB}" "${LSFG_POSTPROCESS_RUST_LIB}" "${LSFG_VK_PROBE_RUST_LIB}" "${LSFG_NNAPI_NPU_RUST_LIB}" "${LSFG_LOG_RUST_LIB}" "${LSFG_AHB_RUST_LIB}" "${LSFG_GPU_POST_RUST_LIB}" "${LSFG_RENDER_UTILS_RUST_LIB}" "${LSFG_NNAPI_POST_RUST_LIB}" "${LSFG_NATIVE_RUST_LIB}"
+    COMMAND ${CMAKE_COMMAND} -E env
+        "CARGO_TARGET_${_RUST_TARGET_UPPER}_LINKER=${CMAKE_C_COMPILER}"
+        "${CARGO_EXECUTABLE}" build --release --offline --manifest-path "${LSFG_RUST_ROOT}/Cargo.toml"
+        -p lsfg-shader -p lsfg-framegen -p lsfg-postprocess -p lsfg-vk-probe -p lsfg-nnapi-npu -p lsfg-nnapi-postprocess -p lsfg-log -p lsfg-ahb -p lsfg-gpu-postprocess -p lsfg-render-utils -p lsfg-native --target "${LSFG_RUST_TARGET}"
+    DEPENDS ${LSFG_RUST_SOURCES}
+    WORKING_DIRECTORY "${LSFG_RUST_ROOT}"
+    COMMENT "Building Rust crates (${LSFG_RUST_TARGET})"
+    VERBATIM)
+add_custom_target(lsfg-rust DEPENDS "${LSFG_SHADER_RUST_LIB}" "${LSFG_FRAMEGEN_RUST_LIB}" "${LSFG_POSTPROCESS_RUST_LIB}" "${LSFG_VK_PROBE_RUST_LIB}" "${LSFG_NNAPI_NPU_RUST_LIB}" "${LSFG_LOG_RUST_LIB}" "${LSFG_AHB_RUST_LIB}" "${LSFG_GPU_POST_RUST_LIB}" "${LSFG_RENDER_UTILS_RUST_LIB}" "${LSFG_NNAPI_POST_RUST_LIB}" "${LSFG_NATIVE_RUST_LIB}")
 
 # -----------------------------------------------------------------------------
-# lsfg-android — JNI shared library.
-# Phase 2 only exposes nativeVersion() plus placeholder symbols; later phases
-# add the real shader extraction and Vulkan context entry points.
+# lsfg-android — JNI shared library. All app code is Rust; only the third-party
+# dxbc C ABI shim remains in C++.
 # -----------------------------------------------------------------------------
 find_library(log-lib log)
 find_library(neuralnetworks-lib neuralnetworks)
 
 add_library(lsfg-android SHARED
-    lsfg_jni.cpp
-    android_shader_loader.cpp
-    android_vk_probe.cpp
-    android_vk_session.cpp
-    ahb_image_bridge.cpp
-    gpu_postprocess.cpp
-    lsfg_render_loop.cpp
-    nnapi_npu.cpp
-    nnapi_postprocess.cpp
-    cpu_postprocess.cpp
-    crash_reporter.cpp
+    dxbc_c_abi.cpp
 )
+
+add_dependencies(lsfg-android lsfg-rust)
+
+# JNI entry points are only looked up at runtime by ART, so keep every exported
+# Java_com_lsfg_android_session_NativeBridge_* symbol from the lsfg-native
+# staticlib alive through -u (undefined-symbol roots) without forcing the whole
+# archive (which bundles a copy of Rust std).
+foreach(_jni_sym
+    nativeVersion
+    initCrashReporter
+    extractShaders
+    probeShaders
+    initContext
+    isNpuAvailable
+    isFramegenFp16Supported
+    getNpuSummary
+    setOutputSurface
+    pushFrame
+    getGeneratedFrameCount
+    getPostedFrameCount
+    getUniqueCaptureCount
+    isOutputStalled
+    getAverageQueueMs
+    getAverageLatencyMs
+    getRecentPostIntervalsNs
+    getProfileWindowNs
+    setBypass
+    setAntiArtifacts
+    setVsyncPeriodNs
+    setPacingParams
+    setShizukuTimingEnabled
+    reportShizukuTiming
+    destroyContext)
+    target_link_options(lsfg-android PRIVATE
+        "-Wl,-u,Java_com_lsfg_android_session_NativeBridge_${_jni_sym}")
+endforeach()
 
 target_link_libraries(lsfg-android
     PRIVATE
-        lsfg-vk-framegen
+        "${LSFG_SHADER_RUST_LIB}"
+        "${LSFG_FRAMEGEN_RUST_LIB}"
+        "${LSFG_POSTPROCESS_RUST_LIB}"
+        "${LSFG_VK_PROBE_RUST_LIB}"
+        "${LSFG_NNAPI_NPU_RUST_LIB}"
+        "${LSFG_LOG_RUST_LIB}"
+        "${LSFG_AHB_RUST_LIB}"
+        "${LSFG_GPU_POST_RUST_LIB}"
+        "${LSFG_RENDER_UTILS_RUST_LIB}"
+        "${LSFG_NNAPI_POST_RUST_LIB}"
+        "${LSFG_NATIVE_RUST_LIB}"
         dxbc
-        pe-parse
-        volk
         ${log-lib}
         ${neuralnetworks-lib}
         android
