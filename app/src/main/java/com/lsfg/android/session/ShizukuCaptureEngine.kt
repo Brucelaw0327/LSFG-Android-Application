@@ -50,6 +50,7 @@ class ShizukuCaptureEngine(
     private var lastUniqueCaptureCount: Long = 0L
     private var graphLastUniqueCaptureCount: Long = 0L
     private var lastPostedCount: Long = 0L
+    private var lastRawCaptureCount: Long = 0L
     private var graphRealEma: Float = 0f
     private var graphGenEma: Float = 0f
 
@@ -194,6 +195,7 @@ class ShizukuCaptureEngine(
         fpsWindowStartMs = SystemClock.elapsedRealtime()
         lastUniqueCaptureCount = runCatching { NativeBridge.getUniqueCaptureCount() }.getOrDefault(0L)
         lastPostedCount = runCatching { NativeBridge.getPostedFrameCount() }.getOrDefault(0L)
+        lastRawCaptureCount = runCatching { NativeBridge.getRawCaptureCount() }.getOrDefault(0L)
         val poll = object : Runnable {
             override fun run() {
                 val now = SystemClock.elapsedRealtime()
@@ -209,11 +211,14 @@ class ShizukuCaptureEngine(
                 val postedDelta = (postedNow - lastPostedCount).coerceAtLeast(0L)
                 lastPostedCount = postedNow
                 val totalFps = postedDelta * 1000f / elapsed
+                val rawNow = runCatching { NativeBridge.getRawCaptureCount() }.getOrDefault(0L)
+                val rawDelta = (rawNow - lastRawCaptureCount).coerceAtLeast(0L)
+                lastRawCaptureCount = rawNow
 
                 LsfgLog.i(
                     TAG,
-                    "FPS sample real=%.1f total=%.1f (uniq=%d posted=%d elapsed=%dms)"
-                        .format(realFps, totalFps, uniqDelta, postedDelta, elapsed),
+                    "FPS sample real=%.1f total=%.1f raw=%.1f (raw=%d uniq=%d posted=%d elapsed=%dms)"
+                        .format(realFps, totalFps, rawDelta * 1000f / elapsed, rawDelta, uniqDelta, postedDelta, elapsed),
                 )
                 fpsListener?.onFpsUpdate(realFps, totalFps)
                 metricsHandler?.postDelayed(this, 1000L)

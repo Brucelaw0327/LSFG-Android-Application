@@ -138,6 +138,8 @@ class CaptureEngine(
     @Volatile
     private var lastPostedCount: Long = 0L
     @Volatile
+    private var lastRawCaptureCount: Long = 0L
+    @Volatile
     private var graphLastPostedCount: Long = 0L
     // EMA state for the 5 Hz frame graph. Raw per-window counts jitter because
     // the 200 ms window catches an integer number of worker cycles (typically
@@ -157,6 +159,7 @@ class CaptureEngine(
         fpsWindowStartMs = SystemClock.elapsedRealtime()
         lastUniqueCaptureCount = runCatching { NativeBridge.getUniqueCaptureCount() }.getOrDefault(0L)
         lastPostedCount = runCatching { NativeBridge.getPostedFrameCount() }.getOrDefault(0L)
+        lastRawCaptureCount = runCatching { NativeBridge.getRawCaptureCount() }.getOrDefault(0L)
         val poll = object : Runnable {
             override fun run() {
                 val now = SystemClock.elapsedRealtime()
@@ -172,11 +175,14 @@ class CaptureEngine(
                 val postedDelta = (postedNow - lastPostedCount).coerceAtLeast(0L)
                 lastPostedCount = postedNow
                 val totalFps = postedDelta * 1000f / elapsed
+                val rawNow = runCatching { NativeBridge.getRawCaptureCount() }.getOrDefault(0L)
+                val rawDelta = (rawNow - lastRawCaptureCount).coerceAtLeast(0L)
+                lastRawCaptureCount = rawNow
 
                 LsfgLog.i(
                     TAG,
-                    "FPS sample real=%.1f total=%.1f (uniq=%d posted=%d elapsed=%dms)"
-                        .format(realFps, totalFps, uniqDelta, postedDelta, elapsed),
+                    "FPS sample real=%.1f total=%.1f raw=%.1f (raw=%d uniq=%d posted=%d elapsed=%dms)"
+                        .format(realFps, totalFps, rawDelta * 1000f / elapsed, rawDelta, uniqDelta, postedDelta, elapsed),
                 )
                 fpsListener?.onFpsUpdate(realFps, totalFps)
                 fpsHandler?.postDelayed(this, 1000L)

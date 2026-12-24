@@ -152,6 +152,9 @@ object NativeBridge {
      */
     external fun getUniqueCaptureCount(): Long
 
+    /** Total pushFrame calls before content-hash deduplication (diagnostic). */
+    external fun getRawCaptureCount(): Long
+
     /**
      * True when the overlay output keeps stalling even after repeated swapchain
      * recreates (HDR color-mode switch can drop the overlay from composition).
