@@ -81,7 +81,7 @@ fun ParamsFrameGenPacingScreen(nav: NavHostController) {
     val prefs = remember { LsfgPreferences(ctx) }
     val state by produceConfigState(prefs).collectAsState()
     // The FP16 toggle is only meaningful when (a) the GPU advertises shaderFloat16
-    // and (b) the FP16 SPIR-V cache from Lossless.dll has been populated. The
+    // and (b) the half-precision SPIR-V cache from lsfg-vk.dll has been populated. The
     // native probe ANDs both. Cached for the screen's lifetime — recomputed on
     // re-entry, which covers the post-DLL-pick / post-extract case naturally.
     val fp16Available = remember {

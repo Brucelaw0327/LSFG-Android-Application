@@ -11,11 +11,11 @@
     <string name="legal_title">Legal notice</string>
     <string name="legal_warning_body"><![CDATA[
         <b>WARNING — You must own Lossless Scaling on Steam.</b><br/><br/>
-        This application requires the <b>Lossless.dll</b> file from <b>Lossless Scaling</b> by THS.
+        This application requires the <b>lsfg-vk.dll</b> file from <b>Lossless Scaling</b> by THS.
         You must select this file from <b>your own legally purchased copy</b> of Lossless Scaling on Steam.<br/><br/>
-        <b>Do NOT download Lossless.dll from third-party sources.</b> Doing so is copyright infringement.<br/><br/>
+        <b>Do NOT download lsfg-vk.dll from third-party sources.</b> Doing so is copyright infringement.<br/><br/>
         The developers of this application:<br/>
-        • do <b>not</b> distribute Lossless.dll<br/>
+        • do <b>not</b> distribute lsfg-vk.dll<br/>
         • are <b>not affiliated</b> with THS or Lossless Scaling<br/>
         • take <b>no responsibility</b> for any misuse of this app<br/><br/>
         By continuing, you confirm you own a valid Lossless Scaling Steam license.
@@ -33,7 +33,7 @@
     <string name="tutorial_intro">Follow these steps to get the most out of frame generation. Tap any screenshot to view it full size.</string>
     <string name="tutorial_empty">Tutorial content will be added soon. Drop your screenshots in res/drawable-nodpi and reference them in TutorialScreen.kt.</string>
     <string name="tutorial_prompt_title">View the tutorial?</string>
-    <string name="tutorial_prompt_body">Welcome to LSFG-Android! It is strongly recommended to read the tutorial before using the app — it walks you through accessibility permissions, loading Lossless.dll, picking a target app and the overlay menu.\n\nYou can always reopen the tutorial later from the Tutorial entry on the home screen.</string>
+    <string name="tutorial_prompt_body">Welcome to LSFG-Android! It is strongly recommended to read the tutorial before using the app — it walks you through accessibility permissions, loading lsfg-vk.dll, picking a target app and the overlay menu.\n\nYou can always reopen the tutorial later from the Tutorial entry on the home screen.</string>
     <string name="tutorial_prompt_view">View tutorial</string>
     <string name="tutorial_prompt_skip">Skip for now</string>
 
@@ -78,8 +78,8 @@
     <string name="param_frame_graph">Frame pacing graph</string>
     <string name="param_frame_graph_desc">Show a live plot of generated frame intervals in the overlay. Useful for diagnosing stutter.</string>
 
-    <string name="dll_status_none">No Lossless.dll selected yet.</string>
-    <string name="dll_pick_button">Select Lossless.dll</string>
+    <string name="dll_status_none">No lsfg-vk.dll selected yet.</string>
+    <string name="dll_pick_button">Select lsfg-vk.dll</string>
     <string name="dll_reextract_button">Re-extract shaders</string>
 
     <string name="param_multiplier">Frame multiplier</string>
@@ -91,7 +91,7 @@
     <string name="param_anti_artifacts">Anti-artifacts Mode</string>
     <string name="param_anti_artifacts_desc">Suppress generated frames during very fast camera movement to reduce missing character parts and warping. Off by default.</string>
     <string name="param_framegen_fp16">FP16 frame-gen shaders</string>
-    <string name="param_framegen_fp16_desc">Use the half-precision shader variants pre-compiled inside Lossless.dll instead of the full-precision DXBC set. Reduces GPU load and memory bandwidth. Quality is virtually identical; falls back to FP32 automatically if anything goes wrong.</string>
+    <string name="param_framegen_fp16_desc">Use the half-precision SPIR-V shader variants pre-compiled inside lsfg-vk.dll instead of the full-precision set. Reduces GPU load and memory bandwidth. Quality is virtually identical; falls back to FP32 automatically if anything goes wrong.</string>
     <string name="param_npu_post">NPU image enhancement</string>
     <string name="param_npu_post_desc_available">Runs a handcrafted NNAPI graph (unsharp-mask, detail boost, chroma clean, game crisp) entirely on the dedicated accelerator. Device: %1$s</string>
     <string name="param_npu_post_desc_unavailable">Disabled because Android does not report a dedicated NNAPI accelerator. Device: %1$s</string>
@@ -255,7 +255,7 @@ Balanced — the middle ground; pick this for most scenarios.</string>
     <string name="auto_perm_missing_desc">Both the floating dot and the frame-generation overlay need “Display over other apps”. Tap to open system settings.</string>
     <string name="dll_extracting">Extracting and converting shaders…</string>
     <string name="dll_source">Source</string>
-    <string name="dll_pick_hint">Pick Lossless.dll from the install folder of your own Steam copy of Lossless Scaling.</string>
+    <string name="dll_pick_hint">Pick lsfg-vk.dll from the install folder of your own Steam copy of Lossless Scaling.</string>
     <string name="hud_fps_stats">Real %1$s fps · Posted %2$s fps (latency %3$s ms · queue %4$s ms)</string>
     <string name="bench_remaining">%1$s · %2$d s left</string>
     <string name="bench_precision">Precision: %1$s</string>
@@ -297,13 +297,13 @@ Balanced — the middle ground; pick this for most scenarios.</string>
     <string name="tut_a11y_3_desc">Turn on the LSFG-Android accessibility switch as shown in the screenshot.</string>
     <string name="tut_a11y_4_title">1. Accessibility permission — step 4</string>
     <string name="tut_a11y_4_desc">If the switch won’t turn on, your device is likely restricting sideloaded apps via Restricted settings. Open the LSFG-Android App info page and look at the top-right — you will see a menu icon (red box in the screenshot). Tap it and enable the option that appears (usually “Allow restricted settings”). Then go back and repeat the previous step — the accessibility switch will now turn on.</string>
-    <string name="tut_dll_1_title">2. Load Lossless.dll — step 1</string>
-    <string name="tut_dll_1_desc">From the home screen tap “Select DLL”, then choose the Lossless.dll file from your own copy of Lossless Scaling.</string>
-    <string name="tut_dll_2_title">2. Load Lossless.dll — step 2</string>
-    <string name="tut_dll_2_desc">Read the legal notice carefully. Using this app requires that you own a Steam copy of Lossless Scaling — the Lossless.dll you load must come from your own copy. The DLL is not, and never will be, bundled with this app.</string>
-    <string name="tut_dll_3_title">2. Load Lossless.dll — step 3</string>
-    <string name="tut_dll_3_desc">Use the system file picker to select Lossless.dll from your Lossless Scaling copy.</string>
-    <string name="tut_dll_4_title">2. Load Lossless.dll — step 4</string>
+    <string name="tut_dll_1_title">2. Load lsfg-vk.dll — step 1</string>
+    <string name="tut_dll_1_desc">From the home screen tap “Select DLL”, then choose the lsfg-vk.dll file from your own copy of Lossless Scaling.</string>
+    <string name="tut_dll_2_title">2. Load lsfg-vk.dll — step 2</string>
+    <string name="tut_dll_2_desc">Read the legal notice carefully. Using this app requires that you own a Steam copy of Lossless Scaling — the lsfg-vk.dll you load must come from your own copy. The DLL is not, and never will be, bundled with this app.</string>
+    <string name="tut_dll_3_title">2. Load lsfg-vk.dll — step 3</string>
+    <string name="tut_dll_3_desc">Use the system file picker to select lsfg-vk.dll from your Lossless Scaling copy.</string>
+    <string name="tut_dll_4_title">2. Load lsfg-vk.dll — step 4</string>
     <string name="tut_dll_4_desc">Once the DLL has been processed you will land on this page — shaders are extracted and ready to use.</string>
     <string name="tut_target_1_title">3. Pick the target app — step 1</string>
     <string name="tut_target_1_desc">To choose which app gets frame generation, open item 2 in the main menu — “Target apps”.</string>

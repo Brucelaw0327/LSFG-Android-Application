@@ -26,6 +26,10 @@ internal class PrivilegedScreenCapture(
     init {
         val failures = mutableListOf<String>()
         val backend = listOf(
+            // Android 17 (API 37) renamed the hidden ScreenCapture API to
+            // ScreenCaptureInternal. setUid(J)/setPixelFormat(I) live on the
+            // parent CaptureArgs$Builder and are inherited by DisplayCaptureArgs$Builder.
+            "android.window.ScreenCaptureInternal",
             "android.window.ScreenCapture",
             "android.view.SurfaceControl",
         ).firstNotNullOfOrNull { className ->

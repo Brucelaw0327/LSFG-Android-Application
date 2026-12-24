@@ -12,8 +12,8 @@ sealed class ExtractResult {
 }
 
 /**
- * Copies the user-picked Lossless.dll out of the ContentProvider URI into the app's private
- * filesDir, then invokes the native extractor to produce per-resource SPIR-V blobs.
+ * Copies the user-picked lsfg-vk.dll out of the ContentProvider URI into the app's private
+ * filesDir, then invokes the native extractor to produce LSFG 4.0 SPIR-V blobs.
  *
  * The DLL itself is kept on disk only long enough to be parsed. After extraction we delete it,
  * because we don't want a redistributable copy hanging around and because SharedPreferences
@@ -26,21 +26,21 @@ object ShaderExtractor {
     fun extract(ctx: Context, dllUri: Uri): ExtractResult {
         val dllDir = File(ctx.filesDir, "dll").apply { mkdirs() }
         val cacheDir = File(ctx.filesDir, "spirv").apply { mkdirs() }
-        val dllFile = File(dllDir, "Lossless.dll")
+        val dllFile = File(dllDir, "lsfg-vk.dll")
 
         try {
             ctx.contentResolver.openInputStream(dllUri)?.use { input ->
                 dllFile.outputStream().use { output ->
                     input.copyTo(output)
                 }
-            } ?: return ExtractResult.Failure(-1, "Couldn't open Lossless.dll (revoked SAF permission?)")
+            } ?: return ExtractResult.Failure(-1, "Couldn't open lsfg-vk.dll (revoked SAF permission?)")
         } catch (t: Throwable) {
             Log.e(TAG, "Copy failed", t)
-            return ExtractResult.Failure(-1, "Couldn't copy Lossless.dll: ${t.message}")
+            return ExtractResult.Failure(-1, "Couldn't copy lsfg-vk.dll: ${t.message}")
         }
 
         val sha = sha256(dllFile)
-        Log.i(TAG, "Lossless.dll sha256=$sha size=${dllFile.length()}")
+        Log.i(TAG, "lsfg-vk.dll sha256=$sha size=${dllFile.length()}")
 
         val code = try {
             NativeBridge.extractShaders(dllFile.absolutePath, sha, cacheDir.absolutePath)
@@ -74,9 +74,9 @@ object ShaderExtractor {
 
     private fun describe(code: Int): String = when (code) {
         0 -> "ok"
-        -1 -> "The selected file couldn't be parsed as a Windows DLL. Make sure you picked the real Lossless.dll."
-        -2 -> "Lossless.dll is missing shaders this app needs. Update Lossless Scaling and try again."
-        -3 -> "One of the shaders failed DXBC→SPIR-V translation. Your Lossless Scaling version may not be supported yet."
+        -1 -> "The selected file couldn't be parsed as a Windows DLL. Make sure you picked the real lsfg-vk.dll."
+        -2 -> "lsfg-vk.dll is missing shaders this app needs. Update Lossless Scaling and try again."
+        -3 -> "One of the SPIR-V shaders failed patching. Your Lossless Scaling version may not be supported yet."
         -4 -> "Couldn't write translated shaders to the app's storage."
         -10 -> "No Vulkan loader on this device — LSFG needs Vulkan 1.1+."
         -11 -> "Extracted SPIR-V cache is missing files. Try re-extracting."

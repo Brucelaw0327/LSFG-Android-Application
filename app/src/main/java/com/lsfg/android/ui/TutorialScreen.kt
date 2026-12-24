@@ -74,7 +74,7 @@ private val tutorialSteps: List<TutorialStep> = listOf(
     // TODO: aggiungi qui i tuoi step. Esempio:
     // TutorialStep(
     //     title = "1. Seleziona la DLL",
-    //     description = "Apri 'Select DLL' dalla home e scegli Lossless.dll dalla tua copia di Lossless Scaling.",
+    //     description = "Apri 'Select DLL' dalla home e scegli lsfg-vk.dll dalla tua copia di Lossless Scaling.",
     //     image = R.drawable.tutorial_step_1,
     // ),
 

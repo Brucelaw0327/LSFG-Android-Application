@@ -5,21 +5,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Reach into the Linux project tree for the DXVK DXBC translator used by the
-# Rust lsfg-shader crate through the minimal dxbc_c_abi.cpp shim.
-set(LSFG_ROOT "${CMAKE_SOURCE_DIR}/../../../../../lsfg-vk-android")
-if(NOT EXISTS "${LSFG_ROOT}/thirdparty/dxbc/CMakeLists.txt")
-    message(FATAL_ERROR "Can't find lsfg-vk dxbc sources at ${LSFG_ROOT}. Did you clone the submodules?")
-endif()
-
 if(NOT ANDROID_ABI STREQUAL "arm64-v8a")
     message(FATAL_ERROR "LSFG-Android only supports arm64-v8a (got ANDROID_ABI=${ANDROID_ABI})")
 endif()
-
-# -----------------------------------------------------------------------------
-# dxbc — DXVK's DXBC → SPIR-V translator.
-# -----------------------------------------------------------------------------
-add_subdirectory("${LSFG_ROOT}/thirdparty/dxbc" "${CMAKE_BINARY_DIR}/dxbc" EXCLUDE_FROM_ALL)
 
 # -----------------------------------------------------------------------------
 # Rust crates — complete native implementation (shader extraction/loading,
@@ -101,15 +89,15 @@ add_custom_command(
 add_custom_target(lsfg-rust DEPENDS "${LSFG_SHADER_RUST_LIB}" "${LSFG_FRAMEGEN_RUST_LIB}" "${LSFG_POSTPROCESS_RUST_LIB}" "${LSFG_VK_PROBE_RUST_LIB}" "${LSFG_NNAPI_NPU_RUST_LIB}" "${LSFG_LOG_RUST_LIB}" "${LSFG_AHB_RUST_LIB}" "${LSFG_GPU_POST_RUST_LIB}" "${LSFG_RENDER_UTILS_RUST_LIB}" "${LSFG_NNAPI_POST_RUST_LIB}" "${LSFG_NATIVE_RUST_LIB}")
 
 # -----------------------------------------------------------------------------
-# lsfg-android — JNI shared library. All app code is Rust; only the third-party
-# dxbc C ABI shim remains in C++.
+# lsfg-android — JNI shared library. All app code is Rust; CMake only links the
+# Rust staticlibs into a shared object via an empty C stub translation unit.
 # -----------------------------------------------------------------------------
 find_library(log-lib log)
 find_library(neuralnetworks-lib neuralnetworks)
 
-add_library(lsfg-android SHARED
-    dxbc_c_abi.cpp
-)
+set(LSFG_ANDROID_STUB "${CMAKE_CURRENT_BINARY_DIR}/lsfg_android_stub.c")
+file(WRITE "${LSFG_ANDROID_STUB}" "/* JNI entry points come from liblsfg_native.a. */\n")
+add_library(lsfg-android SHARED "${LSFG_ANDROID_STUB}")
 
 add_dependencies(lsfg-android lsfg-rust)
 
@@ -160,7 +148,6 @@ target_link_libraries(lsfg-android
         "${LSFG_RENDER_UTILS_RUST_LIB}"
         "${LSFG_NNAPI_POST_RUST_LIB}"
         "${LSFG_NATIVE_RUST_LIB}"
-        dxbc
         ${log-lib}
         ${neuralnetworks-lib}
         android

@@ -27,9 +27,10 @@ object NativeBridge {
     external fun initCrashReporter(crashPath: String, logPath: String)
 
     /**
-     * Extracts DXBC resources from the user-provided Lossless.dll and translates them to SPIR-V,
-     * writing the result into [cacheDir]. Idempotent — a cached SPIR-V set is reused on subsequent
-     * calls as long as [dllSha256] matches.
+     * Extracts precompiled LSFG 4.0 SPIR-V resources (RCDATA 101..163) from the
+     * user-provided lsfg-vk.dll, patches them, and writes the result into [cacheDir].
+     * Idempotent — a cached SPIR-V set is reused on subsequent calls as long as
+     * [dllSha256] matches.
      *
      * @return 0 on success, non-zero error code otherwise.
      */
@@ -41,8 +42,8 @@ object NativeBridge {
 
     /**
      * Creates a headless Vulkan instance + device and runs `vkCreateShaderModule` across every
-     * cached SPIR-V blob. Useful to catch driver-side rejection of the DXBC→SPIR-V output
-     * before we try to build the full pipeline.
+     * cached SPIR-V blob. Useful to catch driver-side rejection of the extracted
+     * SPIR-V before we try to build the full pipeline.
      *
      * @return 0 on success; -10 no Vulkan loader, -11 cache missing, -12 shader rejected.
      */
@@ -100,8 +101,9 @@ object NativeBridge {
      * device. Two prerequisites must both hold:
      *  - The Vulkan driver advertises VK_KHR_shader_float16_int8 with
      *    `shaderFloat16=VK_TRUE`.
-     *  - The DLL extraction step has populated `<cacheDir>/fp16/` with the
-     *    49 SPIR-V FP16 shader variants from Lossless.dll resource IDs 304..351.
+     *  - The DLL extraction step has populated `<cacheDir>/half/` with the
+     *    49 half-precision LSFG 4.0 SPIR-V shader variants from lsfg-vk.dll
+     *    RCDATA resource IDs 134..163.
      *
      * The UI uses this to grey out the "FP16 frame-gen shaders" toggle on
      * unsupported hardware or before the user has picked a DLL. Cheap to

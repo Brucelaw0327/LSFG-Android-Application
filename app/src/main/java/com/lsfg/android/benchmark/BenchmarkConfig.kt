@@ -59,10 +59,11 @@ object BenchmarkConfig {
 /**
  * Which shader precision a benchmark run targets.
  *
- *  - [FP32] uses the DXBC FP32 shader set (Lossless.dll resource IDs 255-302)
- *    translated to SPIR-V at extraction time.
- *  - [FP16] uses the precompiled SPIR-V FP16 variants (IDs 304-351), enabling
- *    `OpCapability Float16` and mixed FP16/FP32 ops on the GPU.
+ *  - [FP32] uses the LSFG 4.0 SPIR-V shader set (lsfg-vk.dll RCDATA IDs 101-133)
+ *    patched at extraction time.
+ *  - [FP16] uses the half-precision SPIR-V variants (RCDATA IDs 134-163, cached
+ *    under `half/`), enabling `OpCapability Float16` and mixed FP16/FP32 ops on
+ *    the GPU.
  */
 enum class PrecisionMode(val nativeFp16Flag: Boolean, val label: String) {
     FP32(false, "FP32"),

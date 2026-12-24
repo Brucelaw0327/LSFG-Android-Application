@@ -76,7 +76,7 @@ fun BenchmarkScreen(nav: NavHostController) {
     var lastReport by remember { mutableStateOf<File?>(null) }
     // Probe once: shows the user upfront whether the dual FP32/FP16 pass will
     // run. Same gate the in-app FP16 toggle uses — needs both shaderFloat16
-    // on the GPU and the fp16/ shader cache populated.
+    // on the GPU and the half/ shader cache populated.
     val fp16Supported = remember {
         val cacheDir = java.io.File(ctx.filesDir, "spirv").absolutePath
         runCatching { com.lsfg.android.session.NativeBridge.isFramegenFp16Supported(cacheDir) }.getOrDefault(false)

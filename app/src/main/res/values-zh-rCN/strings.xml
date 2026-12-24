@@ -11,11 +11,11 @@
     <string name="legal_title">法律声明</string>
     <string name="legal_warning_body"><![CDATA[
         <b>警告 — 你必须拥有 Steam 正版的 Lossless Scaling。</b><br/><br/>
-        本应用需要 THS 开发的 <b>Lossless Scaling</b> 中的 <b>Lossless.dll</b> 文件。
+        本应用需要 THS 开发的 <b>Lossless Scaling</b> 中的 <b>lsfg-vk.dll</b> 文件。
         你必须从<b>自己合法购买的</b> Steam 版 Lossless Scaling 中选择该文件。<br/><br/>
-        <b>请勿从第三方渠道下载 Lossless.dll。</b>此举属于侵犯版权。<br/><br/>
+        <b>请勿从第三方渠道下载 lsfg-vk.dll。</b>此举属于侵犯版权。<br/><br/>
         本应用的开发者：<br/>
-        • <b>不</b>分发 Lossless.dll<br/>
+        • <b>不</b>分发 lsfg-vk.dll<br/>
         • 与 THS 或 Lossless Scaling <b>无任何隶属关系</b><br/>
         • 对本应用的任何滥用行为<b>不承担责任</b><br/><br/>
         继续即表示你确认拥有有效的 Lossless Scaling Steam 授权。
@@ -33,7 +33,7 @@
     <string name="tutorial_intro">按以下步骤充分发挥帧生成效果。点按任意截图可查看原图。</string>
     <string name="tutorial_empty">教程内容即将添加。将截图放入 res/drawable-nodpi 并在 TutorialScreen.kt 中引用。</string>
     <string name="tutorial_prompt_title">查看教程？</string>
-    <string name="tutorial_prompt_body">欢迎来到 LSFG-Android！强烈建议使用前先阅读教程——它会带你完成无障碍权限、加载 Lossless.dll、选择目标应用和悬浮层菜单的设置。\n\n之后随时可以从主页的“教程”入口重新打开。</string>
+    <string name="tutorial_prompt_body">欢迎来到 LSFG-Android！强烈建议使用前先阅读教程——它会带你完成无障碍权限、加载 lsfg-vk.dll、选择目标应用和悬浮层菜单的设置。\n\n之后随时可以从主页的“教程”入口重新打开。</string>
     <string name="tutorial_prompt_view">查看教程</string>
     <string name="tutorial_prompt_skip">暂时跳过</string>
 
@@ -78,8 +78,8 @@
     <string name="param_frame_graph">帧节奏曲线图</string>
     <string name="param_frame_graph_desc">在悬浮层中实时显示生成帧的间隔曲线。用于诊断卡顿。</string>
 
-    <string name="dll_status_none">尚未选择 Lossless.dll。</string>
-    <string name="dll_pick_button">选择 Lossless.dll</string>
+    <string name="dll_status_none">尚未选择 lsfg-vk.dll。</string>
+    <string name="dll_pick_button">选择 lsfg-vk.dll</string>
     <string name="dll_reextract_button">重新提取着色器</string>
 
     <string name="param_multiplier">帧倍率</string>
@@ -91,7 +91,7 @@
     <string name="param_anti_artifacts">抗伪影模式</string>
     <string name="param_anti_artifacts_desc">在镜头快速移动时抑制生成帧，减少角色残缺和扭曲。默认关闭。</string>
     <string name="param_framegen_fp16">FP16 帧生成着色器</string>
-    <string name="param_framegen_fp16_desc">使用 Lossless.dll 内预编译的半精度着色器变体代替全精度 DXBC 版本。降低 GPU 负载和显存带宽。画质几乎相同；出现异常时自动回退 FP32。</string>
+    <string name="param_framegen_fp16_desc">使用 lsfg-vk.dll 内预编译的半精度 SPIR-V 着色器变体代替全精度版本。降低 GPU 负载和显存带宽。画质几乎相同；出现异常时自动回退 FP32。</string>
     <string name="param_npu_post">NPU 图像增强</string>
     <string name="param_npu_post_desc_available">在专用加速器上运行手工设计的 NNAPI 计算图（锐化、细节增强、色度清理、游戏清晰）。设备：%1$s</string>
     <string name="param_npu_post_desc_unavailable">已停用：Android 未报告专用 NNAPI 加速器。设备：%1$s</string>
@@ -255,7 +255,7 @@
     <string name="auto_perm_missing_desc">悬浮球和插帧画面都需要“显示在应用上层”权限，点此前往系统设置开启</string>
     <string name="dll_extracting">正在提取并转换着色器…</string>
     <string name="dll_source">来源</string>
-    <string name="dll_pick_hint">请从你 Steam 正版 Lossless Scaling 的安装目录中选取 Lossless.dll。</string>
+    <string name="dll_pick_hint">请从你 Steam 正版 Lossless Scaling 的安装目录中选取 lsfg-vk.dll。</string>
     <string name="hud_fps_stats">真实 %1$s 帧/s · 总计 %2$s 帧/s（延迟 %3$s ms · 队列 %4$s ms）</string>
     <string name="bench_remaining">%1$s · 剩余 %2$d 秒</string>
     <string name="bench_precision">精度：%1$s</string>
@@ -297,13 +297,13 @@
     <string name="tut_a11y_3_desc">按照截图所示，打开 LSFG-Android 的无障碍权限开关。</string>
     <string name="tut_a11y_4_title">1. 无障碍权限 — 第 4 步</string>
     <string name="tut_a11y_4_desc">如果开关打不开，你的设备很可能在限制侧载应用的受限设置。打开 LSFG-Android 的应用信息页面，看右上角——你会看到一个菜单图标（截图中红框标出）。点按它并启用出现的选项（通常是“允许受限设置”）。完成后返回重复上一步——无障碍开关现在就能打开了。</string>
-    <string name="tut_dll_1_title">2. 加载 Lossless.dll — 第 1 步</string>
-    <string name="tut_dll_1_desc">从主屏幕点按“选择 DLL”，然后选择你自己那份 Lossless Scaling 中的 Lossless.dll 文件。</string>
-    <string name="tut_dll_2_title">2. 加载 Lossless.dll — 第 2 步</string>
-    <string name="tut_dll_2_desc">请仔细阅读法律声明。使用本应用你必须拥有从 Steam 购买的正版 Lossless Scaling——加载的 Lossless.dll 必须来自你自己的副本。本应用不附带该 DLL，以后也不会。</string>
-    <string name="tut_dll_3_title">2. 加载 Lossless.dll — 第 3 步</string>
-    <string name="tut_dll_3_desc">使用系统文件选择器，从你的 Lossless Scaling 副本中选取 Lossless.dll。</string>
-    <string name="tut_dll_4_title">2. 加载 Lossless.dll — 第 4 步</string>
+    <string name="tut_dll_1_title">2. 加载 lsfg-vk.dll — 第 1 步</string>
+    <string name="tut_dll_1_desc">从主屏幕点按“选择 DLL”，然后选择你自己那份 Lossless Scaling 中的 lsfg-vk.dll 文件。</string>
+    <string name="tut_dll_2_title">2. 加载 lsfg-vk.dll — 第 2 步</string>
+    <string name="tut_dll_2_desc">请仔细阅读法律声明。使用本应用你必须拥有从 Steam 购买的正版 Lossless Scaling——加载的 lsfg-vk.dll 必须来自你自己的副本。本应用不附带该 DLL，以后也不会。</string>
+    <string name="tut_dll_3_title">2. 加载 lsfg-vk.dll — 第 3 步</string>
+    <string name="tut_dll_3_desc">使用系统文件选择器，从你的 Lossless Scaling 副本中选取 lsfg-vk.dll。</string>
+    <string name="tut_dll_4_title">2. 加载 lsfg-vk.dll — 第 4 步</string>
     <string name="tut_dll_4_desc">DLL 处理完成后你会来到这个页面——着色器已提取完毕，可以使用了。</string>
     <string name="tut_target_1_title">3. 选择目标应用 — 第 1 步</string>
     <string name="tut_target_1_desc">要选择对哪个应用启用帧生成，打开主菜单的第 2 项——“目标应用”。</string>

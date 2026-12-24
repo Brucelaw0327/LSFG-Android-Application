@@ -84,9 +84,9 @@ fun DllPickerScreen(nav: NavHostController) {
         }
         val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
-        } ?: uri.lastPathSegment ?: "Lossless.dll"
-        if (!name.equals("Lossless.dll", ignoreCase = true)) {
-            pickError = "Selected file is \"$name\", expected \"Lossless.dll\". Pick the correct file."
+        } ?: uri.lastPathSegment ?: "lsfg-vk.dll"
+        if (!name.equals("lsfg-vk.dll", ignoreCase = true)) {
+            pickError = "Selected file is \"$name\", expected \"lsfg-vk.dll\". Pick the correct file."
             return@rememberLauncherForActivityResult
         }
         pickError = null

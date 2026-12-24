@@ -13,9 +13,9 @@ data class LsfgConfig(
     val performanceMode: Boolean,
     val antiArtifacts: Boolean,
     /**
-     * When true, the render loop loads the precompiled SPIR-V FP16 shader
-     * variants from Lossless.dll (resource IDs 304..351) instead of
-     * translating the DXBC FP32 set (255..302) via dxvk. Requires
+     * When true, the render loop loads the half-precision LSFG 4.0 SPIR-V
+     * variants from lsfg-vk.dll (RCDATA resource IDs 134..163, cached under
+     * `<cacheDir>/half/`) instead of the FP32 set (101..133). Requires
      * `VK_KHR_shader_float16_int8` + `shaderFloat16` on the GPU. The UI
      * gates this via [NativeBridge.isFramegenFp16Supported] so unsupported
      * hardware never sees the toggle.
