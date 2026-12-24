@@ -12,7 +12,6 @@ import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
 import android.util.Log
-import android.view.Choreographer
 import android.view.Gravity
 import android.view.Surface
 import android.view.SurfaceControl
@@ -67,7 +66,6 @@ class OverlayManager(private val ctx: Context) {
     private var benchmarkBar: ProgressBar? = null
     private var insetsListener: Any? = null
     private var internalInsetsListener: Any? = null
-    private var frameLoopCallback: Choreographer.FrameCallback? = null
     private var surfaceTextureUpdateCount = 0
     private var windowHiddenOffscreen = false
 
@@ -238,14 +236,7 @@ class OverlayManager(private val ctx: Context) {
                 if (s.isValid) {
                     surfaceReadyListener?.invoke(s, overlayWidth, overlayHeight)
                 }
-                // Drive TextureView redraws explicitly via Choreographer. On some
-                // devices (MediaTek/Mali) the TextureView-internal onFrameAvailable
-                // → scheduleTraversals path silently stops after the first buffer,
-                // leaving the overlay frozen on frame 1. Calling invalidate() on
-                // every VSYNC ensures updateTexImage() is called whenever a new
-                // buffer is available, regardless of the internal mechanism.
                 surfaceTextureUpdateCount = 0
-                startFrameLoop(tex)
             }
 
             override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) {
@@ -263,7 +254,6 @@ class OverlayManager(private val ctx: Context) {
 
             override fun onSurfaceTextureDestroyed(st: SurfaceTexture): Boolean {
                 Log.i(TAG, "TextureView surface destroyed")
-                stopFrameLoop()
                 surfaceLostListener?.invoke()
                 runCatching { producerSurface?.release() }
                 producerSurface = null
@@ -912,28 +902,6 @@ class OverlayManager(private val ctx: Context) {
                 override fun onViewAttachedToWindow(v: View) { apply() }
                 override fun onViewDetachedFromWindow(v: View) = Unit
             })
-        }
-    }
-
-    private fun startFrameLoop(tex: TextureView) {
-        stopFrameLoop()
-        val cb = object : Choreographer.FrameCallback {
-            override fun doFrame(frameTimeNanos: Long) {
-                if (frameLoopCallback === this) {
-                    tex.invalidate()
-                    Choreographer.getInstance().postFrameCallback(this)
-                }
-            }
-        }
-        frameLoopCallback = cb
-        Choreographer.getInstance().postFrameCallback(cb)
-    }
-
-    private fun stopFrameLoop() {
-        val cb = frameLoopCallback
-        frameLoopCallback = null
-        if (cb != null) {
-            Choreographer.getInstance().removeFrameCallback(cb)
         }
     }
 
