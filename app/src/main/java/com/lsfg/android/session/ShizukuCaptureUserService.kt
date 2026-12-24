@@ -42,10 +42,6 @@ class ShizukuCaptureUserService : IShizukuCaptureService.Stub() {
         return ForegroundProbe.probe().orEmpty()
     }
 
-    override fun isHdrContentActive(): Boolean {
-        return ForegroundProbe.probeHdrContent()
-    }
-
     // ---- Touch monitor: stream getevent and track BTN_TOUCH / tracking id ----
     private val touchDownState = java.util.concurrent.atomic.AtomicBoolean(false)
     private val lastTouchEventMs = java.util.concurrent.atomic.AtomicLong(0L)

@@ -69,8 +69,7 @@
     <string name="pause_on_touch_title">触摸时暂停插帧</string>
     <string name="fps_guard_title">原始帧率超阈值自动关闭</string>
     <string name="fps_guard_desc">开启帧生成后监测目标应用的原始帧率几秒，若持续高于设定阈值则自动结束会话。默认阈值 62 fps——90/120 等高刷内容会被直接拦截，30/60 不受影响。仅 Shizuku/Root 模式生效（UID 过滤捕获，只测应用本身）；MediaProjection 模式会把悬浮层一起测进去，不启用此检查。</string>
-    <string name="hdr_guard_toast">检测到 HDR 内容，已自动结束帧生成</string>
-    <string name="output_stalled_toast">画面输出停滞（HDR 切换），已自动结束帧生成</string>
+    <string name="output_stalled_toast">画面输出停滞，已自动结束帧生成</string>
     <string name="fps_guard_toast">检测到原始帧率约 %1$d fps，超过阈值，已自动关闭帧生成</string>
     <string name="fps_guard_threshold_label">阈值（fps，原始帧率高于此值自动关闭）</string>
     <string name="fps_guard_threshold_invalid">请输入 30–240 之间的数字</string>

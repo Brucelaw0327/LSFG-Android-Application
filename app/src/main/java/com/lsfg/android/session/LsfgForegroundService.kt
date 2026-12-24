@@ -723,7 +723,7 @@ class LsfgForegroundService : Service() {
         fpsGuardRunnable = null
     }
 
-    // ---- output watchdog（HDR 色彩切换把 overlay 踢出合成时优雅收场）----
+    // ---- output watchdog（overlay 输出停滞时优雅收场）----
     @Volatile private var outputWatchdogCancelled = false
     private var outputWatchdogRunnable: Runnable? = null
 
@@ -760,65 +760,6 @@ class LsfgForegroundService : Service() {
         outputWatchdogCancelled = true
         outputWatchdogRunnable?.let { mainHandler.removeCallbacks(it) }
         outputWatchdogRunnable = null
-    }
-
-    // ---- HDR guard（检测到 HDR 内容 → 自动结束会话）----
-    // HDR 视频会让 SurfaceFlinger 把 SDR overlay 踢出合成（输出停滞死锁的根源），
-    // 悬浮窗方案无法在 HDR 内容上存活，检测到即收场。
-    @Volatile private var hdrGuardCancelled = false
-    private var hdrGuardThread: Thread? = null
-
-    private fun startHdrGuard() {
-        if (activeCaptureSource == CaptureSource.MEDIA_PROJECTION) {
-            LsfgLog.i(TAG, "hdr guard skipped (no privileged shell in MediaProjection mode)")
-            return
-        }
-        hdrGuardCancelled = false
-        LsfgLog.i(TAG, "hdr guard armed (stop on HDR)")
-        val t = Thread {
-            var hits = 0
-            while (!hdrGuardCancelled) {
-                val hdr = when {
-                    rootCapture != null -> runCatching { rootCapture?.isHdrContentActive() }.getOrDefault(false)
-                    shizukuCapture != null -> runCatching { shizukuCapture?.isHdrContentActive() }.getOrDefault(false)
-                    else -> false
-                } == true
-                if (hdr) {
-                    hits++
-                    if (hits >= 2) {
-                        LsfgLog.i(TAG, "hdr guard: HDR content detected — stopping session")
-                        mainHandler.post {
-                            if (hdrGuardCancelled) return@post
-                            Toast.makeText(
-                                applicationContext,
-                                getString(R.string.hdr_guard_toast),
-                                Toast.LENGTH_LONG,
-                            ).show()
-                            stopSelf()
-                        }
-                        return@Thread
-                    }
-                } else {
-                    hits = 0
-                }
-                try {
-                    Thread.sleep(1500L)
-                } catch (_: InterruptedException) {
-                    return@Thread
-                }
-            }
-        }.apply {
-            name = "lsfg-hdr-guard"
-            isDaemon = true
-            start()
-        }
-        hdrGuardThread = t
-    }
-
-    private fun cancelHdrGuard() {
-        hdrGuardCancelled = true
-        hdrGuardThread?.interrupt()
-        hdrGuardThread = null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -860,7 +801,6 @@ class LsfgForegroundService : Service() {
         shuttingDown = true
         cancelSourceFpsGuard()
         cancelOutputWatchdog()
-        cancelHdrGuard()
         stopBenchmarkProgressPoller()
         // Wait on the latch instead of polling — frees the Main thread looper
         // to deliver pending input events instead of sleeping in 20 ms ticks.
@@ -1139,7 +1079,6 @@ class LsfgForegroundService : Service() {
                         multiplier = cfg.multiplier,
                         flowScale = cfg.flowScale,
                         performance = false, // LSFG 4.0 has no quality/performance shader split
-                        hdr = false,
                         antiArtifacts = cfg.antiArtifacts,
                         framegenFp16 = cfg.framegenFp16,
                         npuPostProcessing = cfg.npuPostProcessingEnabled,
@@ -1199,7 +1138,6 @@ class LsfgForegroundService : Service() {
                         ov.updateStatus("LSFG: frame-gen active ${w}×${h} ×${cfg.multiplier}")
                         startSourceFpsGuard()
                         startOutputWatchdog()
-                        startHdrGuard()
                         // If the user launched this session via the Benchmark
                         // screen, hand control to BenchmarkController now that
                         // framegen has reached steady state. The controller runs
@@ -1513,7 +1451,6 @@ class LsfgForegroundService : Service() {
                         multiplier = cfg.multiplier,
                         flowScale = cfg.flowScale,
                         performance = false, // LSFG 4.0 has no quality/performance shader split
-                        hdr = false,
                         antiArtifacts = cfg.antiArtifacts,
                         framegenFp16 = cfg.framegenFp16,
                         npuPostProcessing = cfg.npuPostProcessingEnabled,

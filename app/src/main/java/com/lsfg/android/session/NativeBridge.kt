@@ -64,7 +64,6 @@ object NativeBridge {
         multiplier: Int,
         flowScale: Float,
         performance: Boolean,
-        hdr: Boolean,
         antiArtifacts: Boolean,
         framegenFp16: Boolean,
         npuPostProcessing: Boolean,
@@ -157,8 +156,7 @@ object NativeBridge {
 
     /**
      * True when the overlay output keeps stalling even after repeated swapchain
-     * recreates (HDR color-mode switch can drop the overlay from composition).
-     * The service watchdog polls this to end the session gracefully.
+     * recreates. The service watchdog polls this to end the session gracefully.
      */
     external fun isOutputStalled(): Boolean
 

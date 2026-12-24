@@ -105,15 +105,6 @@ class ShizukuCaptureEngine(
         return runCatching { svc.getTargetWindowingMode(pkg) }.getOrNull()?.takeIf { it.isNotEmpty() }
     }
 
-    /**
-     * True when any visible SurfaceFlinger layer carries HDR metadata
-     * (HDR video on screen). False = no HDR / service not bound (fail-open).
-     */
-    fun isHdrContentActive(): Boolean {
-        val svc = service ?: return false
-        return runCatching { svc.isHdrContentActive() }.getOrDefault(false)
-    }
-
     /** True while a finger is on the touchscreen; null = backend unavailable. */
     fun isTouchDown(): Boolean? {
         val svc = service ?: return null

@@ -10,6 +10,5 @@ interface IShizukuCaptureService {
     String getForegroundPackage() = 5;
     String getTargetWindowingMode(String pkg) = 6;
     boolean isTouchDown() = 7;
-    boolean isHdrContentActive() = 8;
     void destroy() = 16777114;
 }

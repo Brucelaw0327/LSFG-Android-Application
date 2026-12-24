@@ -75,32 +75,6 @@ object ForegroundProbe {
         return null
     }
 
-    /**
-     * Detects active HDR content on screen. SurfaceFlinger reports per-layer
-     * "hdr metadata types=<mask>"; SDR layers always report 0 while HDR video
-     * surfaces (HDR10 / HDR10+ / Dolby Vision / HLG) carry a non-zero bitmask.
-     * True = at least one layer currently carries HDR metadata. Fail-open:
-     * any error returns false ("unknown" must never stop a session).
-     */
-    fun probeHdrContent(): Boolean = try {
-        parseHdrContent(exec("dumpsys", "SurfaceFlinger").lineSequence())
-    } catch (e: Exception) {
-        Log.w(TAG, "hdr probe failed", e)
-        false
-    }
-
-    /** Shared parser — also used by the root engine via libsu Shell output. */
-    fun parseHdrContent(lines: Sequence<String>): Boolean {
-        val marker = "hdr metadata types="
-        for (line in lines) {
-            val idx = line.indexOf(marker)
-            if (idx < 0) continue
-            val digits = line.substring(idx + marker.length).takeWhile { ch -> ch.isDigit() }
-            if ((digits.toIntOrNull() ?: 0) > 0) return true
-        }
-        return false
-    }
-
     private fun exec(vararg args: String): String {
         val p = Runtime.getRuntime().exec(args)
         val out = p.inputStream.bufferedReader().use { it.readText() }

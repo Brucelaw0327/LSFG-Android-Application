@@ -83,17 +83,6 @@ class RootCaptureEngine(private val ctx: Context) {
     }
 
     /**
-     * True when any visible SurfaceFlinger layer carries HDR metadata
-     * (HDR video on screen). Uses libsu shell; false on any failure.
-     */
-    fun isHdrContentActive(): Boolean {
-        if (Shell.isAppGrantedRoot() != true) return false
-        return runCatching {
-            ForegroundProbe.parseHdrContent(Shell.cmd("dumpsys SurfaceFlinger").exec().out.asSequence())
-        }.getOrDefault(false)
-    }
-
-    /**
      * Foreground-app probe via libsu dumpsys. Null = no root or probe
      * failed (caller must fail open).
      */
