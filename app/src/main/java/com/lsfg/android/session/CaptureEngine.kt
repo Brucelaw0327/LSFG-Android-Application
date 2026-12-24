@@ -173,6 +173,11 @@ class CaptureEngine(
                 lastPostedCount = postedNow
                 val totalFps = postedDelta * 1000f / elapsed
 
+                LsfgLog.i(
+                    TAG,
+                    "FPS sample real=%.1f total=%.1f (uniq=%d posted=%d elapsed=%dms)"
+                        .format(realFps, totalFps, uniqDelta, postedDelta, elapsed),
+                )
                 fpsListener?.onFpsUpdate(realFps, totalFps)
                 fpsHandler?.postDelayed(this, 1000L)
             }
