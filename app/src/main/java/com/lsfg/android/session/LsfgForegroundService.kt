@@ -77,6 +77,8 @@ class LsfgForegroundService : Service() {
     private val TOUCH_RESUME_DELAY_MS = 250L
     private val TOUCH_WATCH_RESUME_MS = 800L
     private var targetAlivePoller: Runnable? = null
+    private var targetPollThread: HandlerThread? = null
+    private var targetPollHandler: Handler? = null
     // Touch-to-pause: hide the framegen overlay while a finger is on the
     // screen so touch response runs on the native display with zero extra
     // latency; restore shortly after release.
@@ -341,11 +343,18 @@ class LsfgForegroundService : Service() {
                         else -> setOverlayForTarget(false)
                     }
                 }
-                mainHandler.postDelayed(this, TARGET_ALIVE_POLL_MS)
+                targetPollHandler?.postDelayed(this, TARGET_ALIVE_POLL_MS)
             }
         }
-        mainHandler.postDelayed(r, TARGET_ALIVE_POLL_MS)
+        // ForegroundProbe.probe() runs `dumpsys activity activities` (~50ms)
+        // in the root process. Running that on the main thread once per second
+        // froze 3 frames of the TextureView overlay every second.
+        val thread = HandlerThread("lsfg-target-poll").also { it.start() }
+        targetPollThread = thread
+        val h = Handler(thread.looper)
+        targetPollHandler = h
         targetAlivePoller = r
+        h.postDelayed(r, TARGET_ALIVE_POLL_MS)
     }
 
     /**
@@ -389,8 +398,11 @@ class LsfgForegroundService : Service() {
     }
 
     private fun stopTargetAlivePoller() {
-        targetAlivePoller?.let { mainHandler.removeCallbacks(it) }
+        targetAlivePoller?.let { targetPollHandler?.removeCallbacks(it) }
         targetAlivePoller = null
+        targetPollHandler = null
+        targetPollThread?.quitSafely()
+        targetPollThread = null
         stopTouchPausePoller()
     }
 
