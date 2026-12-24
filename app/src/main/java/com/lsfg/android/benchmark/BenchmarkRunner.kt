@@ -31,7 +31,6 @@ object BenchmarkRunner {
     fun collect(
         multiplier: Int,
         flowScale: Float,
-        performanceMode: Boolean,
         framegenFp16: Boolean,
         durationMs: Long,
         sampleIntervalMs: Long,
@@ -92,7 +91,6 @@ object BenchmarkRunner {
         return aggregate(
             multiplier = multiplier,
             flowScale = flowScale,
-            performanceMode = performanceMode,
             framegenFp16 = framegenFp16,
             runDurationMs = runMs,
             samples = samples,
@@ -103,7 +101,6 @@ object BenchmarkRunner {
     private fun aggregate(
         multiplier: Int,
         flowScale: Float,
-        performanceMode: Boolean,
         framegenFp16: Boolean,
         runDurationMs: Long,
         samples: List<BenchmarkSample>,
@@ -161,7 +158,6 @@ object BenchmarkRunner {
         return BenchmarkRunResult(
             multiplier = multiplier,
             flowScale = flowScale,
-            performanceMode = performanceMode,
             framegenFp16 = framegenFp16,
             runDurationMs = runDurationMs,
             totalUniqueCaptures = totalUnique,

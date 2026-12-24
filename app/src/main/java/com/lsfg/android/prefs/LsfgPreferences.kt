@@ -10,7 +10,6 @@ data class LsfgConfig(
     val lsfgEnabled: Boolean,
     val multiplier: Int,
     val flowScale: Float,
-    val performanceMode: Boolean,
     val antiArtifacts: Boolean,
     /**
      * When true, the render loop loads the half-precision LSFG 4.0 SPIR-V
@@ -231,7 +230,6 @@ class LsfgPreferences(ctx: Context) {
         lsfgEnabled = prefs.getBoolean(KEY_LSFG_ENABLED, true),
         multiplier = prefs.getInt(KEY_MULTIPLIER, 2).coerceIn(2, 8),
         flowScale = prefs.getFloat(KEY_FLOW_SCALE, 0.6f).coerceIn(0.25f, 1.0f),
-        performanceMode = prefs.getBoolean(KEY_PERF, true),
         antiArtifacts = prefs.getBoolean(KEY_ANTI_ARTIFACTS, false),
         framegenFp16 = prefs.getBoolean(KEY_FRAMEGEN_FP16, false),
         targetPackage = prefs.getString(KEY_TARGET, null),
@@ -303,7 +301,6 @@ class LsfgPreferences(ctx: Context) {
     fun setLsfgEnabled(value: Boolean) = prefs.edit().putBoolean(KEY_LSFG_ENABLED, value).apply()
     fun setMultiplier(value: Int) = prefs.edit().putInt(KEY_MULTIPLIER, value).apply()
     fun setFlowScale(value: Float) = prefs.edit().putFloat(KEY_FLOW_SCALE, value).apply()
-    fun setPerformance(value: Boolean) = prefs.edit().putBoolean(KEY_PERF, value).apply()
     fun setAntiArtifacts(value: Boolean) = prefs.edit().putBoolean(KEY_ANTI_ARTIFACTS, value).apply()
     fun setFramegenFp16(value: Boolean) = prefs.edit().putBoolean(KEY_FRAMEGEN_FP16, value).apply()
     fun setTargetPackage(pkg: String?) = prefs.edit().putString(KEY_TARGET, pkg).apply()
@@ -391,7 +388,6 @@ class LsfgPreferences(ctx: Context) {
         private const val KEY_LSFG_ENABLED = "lsfg_enabled"
         private const val KEY_MULTIPLIER = "multiplier"
         private const val KEY_FLOW_SCALE = "flow_scale"
-        private const val KEY_PERF = "performance"
         private const val KEY_ANTI_ARTIFACTS = "anti_artifacts"
         private const val KEY_FRAMEGEN_FP16 = "framegen_fp16"
         private const val KEY_TARGET = "target_pkg"

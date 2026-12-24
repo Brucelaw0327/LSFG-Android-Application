@@ -1126,7 +1126,7 @@ class LsfgForegroundService : Service() {
                         height = h,
                         multiplier = cfg.multiplier,
                         flowScale = cfg.flowScale,
-                        performance = cfg.performanceMode,
+                        performance = false, // LSFG 4.0 has no quality/performance shader split
                         hdr = false,
                         antiArtifacts = cfg.antiArtifacts,
                         framegenFp16 = cfg.framegenFp16,
@@ -1419,7 +1419,7 @@ class LsfgForegroundService : Service() {
 
     /**
      * Tear down and re-create the native LSFG context so a parameter change from
-     * the live drawer (multiplier, flow scale, performance/HDR switch) actually
+     * the live drawer (multiplier, flow scale, anti-artifacts switch) actually
      * takes effect. The shaders and pipeline state are baked at initContext time;
      * there's no in-place update path.
      *
@@ -1468,7 +1468,7 @@ class LsfgForegroundService : Service() {
                 pendingReinitW = 0
                 pendingReinitH = 0
                 val cfg = LsfgPreferences(this).load()
-                LsfgLog.i(TAG, "Re-init LSFG context pass=$pass ${targetW}x${targetH} multiplier=${cfg.multiplier} flowScale=${cfg.flowScale} perf=${cfg.performanceMode}")
+                LsfgLog.i(TAG, "Re-init LSFG context pass=$pass ${targetW}x${targetH} multiplier=${cfg.multiplier} flowScale=${cfg.flowScale}")
 
                 if (lsfgContextActive) {
                     // Stop pushing new captures BEFORE we tear down the native
@@ -1500,7 +1500,7 @@ class LsfgForegroundService : Service() {
                         height = targetH,
                         multiplier = cfg.multiplier,
                         flowScale = cfg.flowScale,
-                        performance = cfg.performanceMode,
+                        performance = false, // LSFG 4.0 has no quality/performance shader split
                         hdr = false,
                         antiArtifacts = cfg.antiArtifacts,
                         framegenFp16 = cfg.framegenFp16,

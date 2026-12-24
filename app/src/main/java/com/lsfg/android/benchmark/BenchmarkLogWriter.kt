@@ -70,7 +70,6 @@ object BenchmarkLogWriter {
 
         sb.appendLine("[benchmark_preset]")
         sb.appendLine("flow_scale       = ${BenchmarkConfig.FLOW_SCALE}")
-        sb.appendLine("performance_mode = ${BenchmarkConfig.PERFORMANCE_MODE}")
         // Show whether this run captured both precisions; the controller may
         // have skipped FP16 if shaderFloat16 isn't supported on this device.
         val precisions = results.map { if (it.framegenFp16) "FP16" else "FP32" }.distinct()

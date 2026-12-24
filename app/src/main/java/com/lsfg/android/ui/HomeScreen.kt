@@ -672,7 +672,6 @@ fun HomeScreen(nav: NavHostController) {
         val frameGenSummary = if (state.lsfgEnabled) {
             buildString {
                 append("Multiplier ${state.multiplier}× · flow ${"%.2f".format(state.flowScale)}")
-                if (state.performanceMode) append(" · perf")
                 if (state.antiArtifacts) append(" · anti-artifacts")
             }
         } else {

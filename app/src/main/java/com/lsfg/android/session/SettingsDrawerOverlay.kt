@@ -500,14 +500,6 @@ class SettingsDrawerOverlay(
         })
 
         frameGenSection.addView(switchRow(
-            label = ctx.getString(R.string.drawer_label_perf_mode),
-            initial = initial.performanceMode,
-        ) {
-            Log.i(TAG, "live: performance=$it")
-            prefs.setPerformance(it)
-            liveParamsListener?.onParamsChanged()
-        })
-        frameGenSection.addView(switchRow(
             label = ctx.getString(R.string.drawer_label_antialias),
             initial = initial.antiArtifacts,
         ) {

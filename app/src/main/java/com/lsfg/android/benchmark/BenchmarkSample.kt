@@ -24,7 +24,6 @@ data class BenchmarkSample(
 data class BenchmarkRunResult(
     val multiplier: Int,
     val flowScale: Float,
-    val performanceMode: Boolean,
     /** Which shader-precision path produced this result. The benchmark runs
      *  every multiplier twice on FP16-capable devices so the report can show
      *  FP32 vs FP16 numbers side by side. False on devices without FP16. */

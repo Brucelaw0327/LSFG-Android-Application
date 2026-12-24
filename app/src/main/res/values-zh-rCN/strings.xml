@@ -86,8 +86,6 @@
     <string name="param_multiplier_desc">每个真实帧生成的帧数。2 = 每两帧之间插一帧。手机上建议 3–4。</string>
     <string name="param_flow_scale">光流缩放</string>
     <string name="param_flow_scale_desc">内部运动估计的分辨率。越低越快但越不精确。</string>
-    <string name="param_performance_mode">性能模式（LSFG 3.1P）</string>
-    <string name="param_performance_mode_desc">使用更快但画质较低的着色器变体。中端 GPU 推荐。</string>
     <string name="param_anti_artifacts">抗伪影模式</string>
     <string name="param_anti_artifacts_desc">在镜头快速移动时抑制生成帧，减少角色残缺和扭曲。默认关闭。</string>
     <string name="param_framegen_fp16">FP16 帧生成着色器</string>
@@ -262,7 +260,6 @@
     <string name="legal_important">重要提示</string>
     <string name="drawer_section_framegen">帧生成</string>
     <string name="drawer_label_lsfg_fg">LSFG 帧生成</string>
-    <string name="drawer_label_perf_mode">性能模式</string>
     <string name="drawer_label_antialias">抗伪影</string>
     <string name="drawer_label_fp16">FP16 帧生成着色器</string>
     <string name="drawer_label_mult">帧倍率</string>

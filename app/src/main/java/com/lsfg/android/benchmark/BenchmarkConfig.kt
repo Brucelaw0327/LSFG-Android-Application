@@ -8,8 +8,6 @@ package com.lsfg.android.benchmark
  * Rationale for the chosen preset:
  *   - flowScale 0.70 mimics the most common user setting on flagship Adreno 7xx
  *     devices and produces measurable optical-flow load without saturating it.
- *   - performance mode ON selects LSFG_3_1P (faster generator at the cost of
- *     small visual quality regressions vs 3_1).
  *   - all post-process categories OFF (NPU/CPU/GPU) so the benchmark measures
  *     framegen + blit only — post-process is an orthogonal axis tackled in
  *     later sprints.
@@ -51,9 +49,6 @@ object BenchmarkConfig {
 
     /** Fixed flow scale across runs. */
     const val FLOW_SCALE: Float = 0.70f
-
-    /** Fixed performance mode (LSFG_3_1P). */
-    const val PERFORMANCE_MODE: Boolean = true
 }
 
 /**

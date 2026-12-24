@@ -138,7 +138,6 @@ object BenchmarkController {
         // Snapshot now so even an early failure restores the user's prefs.
         val savedMultiplier = originalConfig.multiplier
         val savedFlowScale = originalConfig.flowScale
-        val savedPerformance = originalConfig.performanceMode
         val savedAntiArtifacts = originalConfig.antiArtifacts
         val savedFramegenFp16 = originalConfig.framegenFp16
         val savedNpuEnabled = originalConfig.npuPostProcessingEnabled
@@ -164,7 +163,6 @@ object BenchmarkController {
             // Apply the fixed benchmark preset (everything except multiplier
             // and the per-pass framegenFp16 flag).
             prefs.setFlowScale(BenchmarkConfig.FLOW_SCALE)
-            prefs.setPerformance(BenchmarkConfig.PERFORMANCE_MODE)
             prefs.setAntiArtifacts(false)
             prefs.setNpuPostProcessingEnabled(false)
             prefs.setNpuPostProcessingPreset(NpuPostProcessingPreset.OFF)
@@ -222,7 +220,6 @@ object BenchmarkController {
                     val result = BenchmarkRunner.collect(
                         multiplier = mult,
                         flowScale = BenchmarkConfig.FLOW_SCALE,
-                        performanceMode = BenchmarkConfig.PERFORMANCE_MODE,
                         framegenFp16 = precision.nativeFp16Flag,
                         durationMs = BenchmarkConfig.RUN_DURATION_SEC * 1000L,
                         sampleIntervalMs = BenchmarkConfig.SAMPLE_INTERVAL_MS,
@@ -272,7 +269,6 @@ object BenchmarkController {
             runCatching {
                 prefs.setMultiplier(savedMultiplier)
                 prefs.setFlowScale(savedFlowScale)
-                prefs.setPerformance(savedPerformance)
                 prefs.setAntiArtifacts(savedAntiArtifacts)
                 prefs.setFramegenFp16(savedFramegenFp16)
                 prefs.setNpuPostProcessingEnabled(savedNpuEnabled)
