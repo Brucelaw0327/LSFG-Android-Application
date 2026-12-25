@@ -21,8 +21,8 @@ android {
         applicationId = "com.lsfg.android"
         minSdk = 34
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.1.5"
+        versionCode = 8
+        versionName = "0.2.0"
 
         // ABI filtering is handled by the splits { abi } block below (arm64-v8a
         // only). Setting ndk.abiFilters here as well is a Gradle conflict
@@ -96,7 +96,7 @@ android {
                 "proguard-rules.pro"
             )
             ndk {
-                debugSymbolLevel = "none"
+                debugSymbolLevel = "SYMBOL_TABLE"
             }
             val relCfg = signingConfigs.getByName("release")
             signingConfig = if (relCfg.storeFile != null) relCfg else signingConfigs.getByName("debug")
