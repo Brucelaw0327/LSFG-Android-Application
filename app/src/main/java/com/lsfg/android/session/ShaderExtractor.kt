@@ -74,9 +74,9 @@ object ShaderExtractor {
 
     private fun describe(code: Int): String = when (code) {
         0 -> "ok"
-        -1 -> "The selected file couldn't be parsed as a Windows DLL. Make sure you picked the real lsfg-vk.dll."
-        -2 -> "lsfg-vk.dll is missing shaders this app needs. Update Lossless Scaling and try again."
-        -3 -> "One of the SPIR-V shaders failed patching. Your Lossless Scaling version may not be supported yet."
+        -1 -> "The selected file couldn't be read or parsed as a Windows DLL."
+        -2 -> "Missing LSFG 4.0 shaders. Make sure Steam is on the \"lsfg-vk\" beta branch, or update Lossless Scaling and try again."
+        -3 -> "One of the SPIR-V shaders failed patching. Make sure you're using the \"lsfg-vk\" beta branch; your Lossless Scaling version may not be supported yet."
         -4 -> "Couldn't write translated shaders to the app's storage."
         -10 -> "No Vulkan loader on this device — LSFG needs Vulkan 1.1+."
         -11 -> "Extracted SPIR-V cache is missing files. Try re-extracting."

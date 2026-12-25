@@ -11,12 +11,12 @@
     <string name="legal_title">法律声明</string>
     <string name="legal_warning_body"><![CDATA[
         <b>警告 — 你必须拥有 Steam 正版的 Lossless Scaling。</b><br/><br/>
-        本应用需要 THS 开发的 <b>Lossless Scaling</b> 中的 <b>lsfg-vk.dll</b> 文件。
+        本应用需要 THS 开发的 <b>Lossless Scaling</b> 的 <b>lsfg-vk 测试分支</b>中的 <b>lsfg-vk.dll</b> 文件（Steam 默认公开分支不含该文件，需在「属性 → 测试版」切换）。<br/>
         你必须从<b>自己合法购买的</b> Steam 版 Lossless Scaling 中选择该文件。<br/><br/>
         <b>请勿从第三方渠道下载 lsfg-vk.dll。</b>此举属于侵犯版权。<br/><br/>
         本应用的开发者：<br/>
         • <b>不</b>分发 lsfg-vk.dll<br/>
-        • 与 THS 或 Lossless Scaling <b>无任何隶属关系</b><br/>
+        • 与 THS、Lossless Scaling 或 lsfg-vk 项目<b>无任何隶属关系</b><br/>
         • 对本应用的任何滥用行为<b>不承担责任</b><br/><br/>
         继续即表示你确认拥有有效的 Lossless Scaling Steam 授权。
     ]]></string>
@@ -244,7 +244,7 @@
     <string name="auto_perm_missing_desc">悬浮球和插帧画面都需要“显示在应用上层”权限，点此前往系统设置开启</string>
     <string name="dll_extracting">正在提取并转换着色器…</string>
     <string name="dll_source">来源</string>
-    <string name="dll_pick_hint">请从你 Steam 正版 Lossless Scaling 的安装目录中选取 lsfg-vk.dll。</string>
+    <string name="dll_pick_hint">请从你 Steam 正版 Lossless Scaling 的「lsfg-vk」测试分支安装目录中选取 lsfg-vk.dll（Steam → 库 → Lossless Scaling → 属性 → 测试版 → 切换至 lsfg-vk）。</string>
     <string name="hud_fps_stats">真实 %1$s 帧/s · 总计 %2$s 帧/s · 屏幕 %5$s Hz（延迟 %3$s ms · 队列 %4$s ms）</string>
     <string name="bench_remaining">%1$s · 剩余 %2$d 秒</string>
     <string name="bench_precision">精度：%1$s</string>
@@ -281,11 +281,11 @@
     <string name="tut_a11y_4_title">1. 无障碍权限 — 第 4 步</string>
     <string name="tut_a11y_4_desc">如果开关打不开，你的设备很可能在限制侧载应用的受限设置。打开 LSFG-Android 的应用信息页面，看右上角——你会看到一个菜单图标（截图中红框标出）。点按它并启用出现的选项（通常是“允许受限设置”）。完成后返回重复上一步——无障碍开关现在就能打开了。</string>
     <string name="tut_dll_1_title">2. 加载 lsfg-vk.dll — 第 1 步</string>
-    <string name="tut_dll_1_desc">从主屏幕点按“选择 DLL”，然后选择你自己那份 Lossless Scaling 中的 lsfg-vk.dll 文件。</string>
+    <string name="tut_dll_1_desc">从主屏幕点按“选择 DLL”。若尚未安装，先在 Steam 中把 Lossless Scaling 切换到「lsfg-vk」测试分支并安装，再选择其中的 lsfg-vk.dll。</string>
     <string name="tut_dll_2_title">2. 加载 lsfg-vk.dll — 第 2 步</string>
-    <string name="tut_dll_2_desc">请仔细阅读法律声明。使用本应用你必须拥有从 Steam 购买的正版 Lossless Scaling——加载的 lsfg-vk.dll 必须来自你自己的副本。本应用不附带该 DLL，以后也不会。</string>
+    <string name="tut_dll_2_desc">请仔细阅读法律声明。使用本应用你必须拥有从 Steam 购买的正版 Lossless Scaling——加载的 lsfg-vk.dll 必须来自你自己的副本（lsfg-vk 测试分支）。本应用不附带该 DLL，以后也不会。</string>
     <string name="tut_dll_3_title">2. 加载 lsfg-vk.dll — 第 3 步</string>
-    <string name="tut_dll_3_desc">使用系统文件选择器，从你的 Lossless Scaling 副本中选取 lsfg-vk.dll。</string>
+    <string name="tut_dll_3_desc">使用系统文件选择器，从已切换到「lsfg-vk」测试分支的 Lossless Scaling 安装目录中选取 lsfg-vk.dll。</string>
     <string name="tut_dll_4_title">2. 加载 lsfg-vk.dll — 第 4 步</string>
     <string name="tut_dll_4_desc">DLL 处理完成后你会来到这个页面——着色器已提取完毕，可以使用了。</string>
     <string name="tut_target_1_title">3. 选择目标应用 — 第 1 步</string>

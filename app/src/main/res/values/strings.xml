@@ -11,12 +11,12 @@
     <string name="legal_title">Legal notice</string>
     <string name="legal_warning_body"><![CDATA[
         <b>WARNING — You must own Lossless Scaling on Steam.</b><br/><br/>
-        This application requires the <b>lsfg-vk.dll</b> file from <b>Lossless Scaling</b> by THS.
+        This application requires the <b>lsfg-vk.dll</b> file from the <b>lsfg-vk beta branch</b> of <b>Lossless Scaling</b> by THS (the default public branch does not include it; switch under Properties → Betas).<br/>
         You must select this file from <b>your own legally purchased copy</b> of Lossless Scaling on Steam.<br/><br/>
         <b>Do NOT download lsfg-vk.dll from third-party sources.</b> Doing so is copyright infringement.<br/><br/>
         The developers of this application:<br/>
         • do <b>not</b> distribute lsfg-vk.dll<br/>
-        • are <b>not affiliated</b> with THS or Lossless Scaling<br/>
+        • are <b>not affiliated</b> with THS, Lossless Scaling, or the lsfg-vk project<br/>
         • take <b>no responsibility</b> for any misuse of this app<br/><br/>
         By continuing, you confirm you own a valid Lossless Scaling Steam license.
     ]]></string>
@@ -244,7 +244,7 @@
     <string name="auto_perm_missing_desc">Both the floating dot and the frame-generation overlay need “Display over other apps”. Tap to open system settings.</string>
     <string name="dll_extracting">Extracting and converting shaders…</string>
     <string name="dll_source">Source</string>
-    <string name="dll_pick_hint">Pick lsfg-vk.dll from the install folder of your own Steam copy of Lossless Scaling.</string>
+    <string name="dll_pick_hint">Pick lsfg-vk.dll from the install folder of your own Steam copy of Lossless Scaling on the &quot;lsfg-vk&quot; beta branch (Steam → Library → Lossless Scaling → Properties → Betas → switch to lsfg-vk).</string>
     <string name="hud_fps_stats">Real %1$s fps · Posted %2$s fps · Screen %5$s Hz (latency %3$s ms · queue %4$s ms)</string>
     <string name="bench_remaining">%1$s · %2$d s left</string>
     <string name="bench_precision">Precision: %1$s</string>
@@ -281,11 +281,11 @@
     <string name="tut_a11y_4_title">1. Accessibility permission — step 4</string>
     <string name="tut_a11y_4_desc">If the switch won’t turn on, your device is likely restricting sideloaded apps via Restricted settings. Open the LSFG-Android App info page and look at the top-right — you will see a menu icon (red box in the screenshot). Tap it and enable the option that appears (usually “Allow restricted settings”). Then go back and repeat the previous step — the accessibility switch will now turn on.</string>
     <string name="tut_dll_1_title">2. Load lsfg-vk.dll — step 1</string>
-    <string name="tut_dll_1_desc">From the home screen tap “Select DLL”, then choose the lsfg-vk.dll file from your own copy of Lossless Scaling.</string>
+    <string name="tut_dll_1_desc">From the home screen tap “Select DLL”. If you haven\'t already, switch Lossless Scaling to the &quot;lsfg-vk&quot; beta branch in Steam first, then choose lsfg-vk.dll from its install folder.</string>
     <string name="tut_dll_2_title">2. Load lsfg-vk.dll — step 2</string>
-    <string name="tut_dll_2_desc">Read the legal notice carefully. Using this app requires that you own a Steam copy of Lossless Scaling — the lsfg-vk.dll you load must come from your own copy. The DLL is not, and never will be, bundled with this app.</string>
+    <string name="tut_dll_2_desc">Read the legal notice carefully. Using this app requires that you own a Steam copy of Lossless Scaling — the lsfg-vk.dll you load must come from your own copy (lsfg-vk beta branch). The DLL is not, and never will be, bundled with this app.</string>
     <string name="tut_dll_3_title">2. Load lsfg-vk.dll — step 3</string>
-    <string name="tut_dll_3_desc">Use the system file picker to select lsfg-vk.dll from your Lossless Scaling copy.</string>
+    <string name="tut_dll_3_desc">Use the system file picker to select lsfg-vk.dll from the install folder of your Lossless Scaling copy on the &quot;lsfg-vk&quot; beta branch.</string>
     <string name="tut_dll_4_title">2. Load lsfg-vk.dll — step 4</string>
     <string name="tut_dll_4_desc">Once the DLL has been processed you will land on this page — shaders are extracted and ready to use.</string>
     <string name="tut_target_1_title">3. Pick the target app — step 1</string>

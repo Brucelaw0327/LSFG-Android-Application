@@ -29,8 +29,8 @@ object NativeBridge {
     /**
      * Extracts precompiled LSFG 4.0 SPIR-V resources (RCDATA 101..163) from the
      * user-provided lsfg-vk.dll, patches them, and writes the result into [cacheDir].
-     * Idempotent — a cached SPIR-V set is reused on subsequent calls as long as
-     * [dllSha256] matches.
+     * [dllSha256] is only for logging; no hash whitelist is enforced so official DLL
+     * updates are accepted as long as the SPIR-V resources and driver probe pass.
      *
      * @return 0 on success, non-zero error code otherwise.
      */
