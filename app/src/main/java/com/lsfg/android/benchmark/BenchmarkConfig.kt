@@ -12,7 +12,7 @@ package com.lsfg.android.benchmark
  *     framegen + blit only — post-process is an orthogonal axis tackled in
  *     later sprints.
  *   - vsync override AUTO so the active display refresh rate drives pacing.
- *   - antiArtifacts OFF for deterministic output count: every captured frame
+ *   - deterministic output count: every captured frame
  *     produces multiplier outputs, no skip-due-to-motion conditioning.
  */
 object BenchmarkConfig {

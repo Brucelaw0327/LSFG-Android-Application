@@ -499,15 +499,6 @@ class SettingsDrawerOverlay(
             bypassListener?.onBypassChanged(!it)
         })
 
-        frameGenSection.addView(switchRow(
-            label = ctx.getString(R.string.drawer_label_antialias),
-            initial = initial.antiArtifacts,
-        ) {
-            Log.i(TAG, "live: antiArtifacts=$it")
-            prefs.setAntiArtifacts(it)
-            NativeBridge.setAntiArtifacts(it)
-        })
-
         // FP16 frame-gen shaders — only show when the GPU supports shaderFloat16
         // and the FP16 SPIR-V cache has been populated (same gate the in-app
         // Params screen uses). Toggling requires a context re-init because

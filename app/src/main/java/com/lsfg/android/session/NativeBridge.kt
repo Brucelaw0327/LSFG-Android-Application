@@ -64,7 +64,6 @@ object NativeBridge {
         multiplier: Int,
         flowScale: Float,
         performance: Boolean,
-        antiArtifacts: Boolean,
         framegenFp16: Boolean,
         npuPostProcessing: Boolean,
         npuPreset: Int,
@@ -196,9 +195,6 @@ object NativeBridge {
      * Persists across re-inits triggered by other parameter changes.
      */
     external fun setBypass(bypass: Boolean)
-
-    /** Enables the native high-motion artifact suppression guard. */
-    external fun setAntiArtifacts(enabled: Boolean)
 
     /**
      * Reports the overlay display's vsync period to the native pacing loop

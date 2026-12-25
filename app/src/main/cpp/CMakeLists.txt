@@ -125,7 +125,6 @@ foreach(_jni_sym
     getRecentPostIntervalsNs
     getProfileWindowNs
     setBypass
-    setAntiArtifacts
     setVsyncPeriodNs
     setPacingParams
     setShizukuTimingEnabled

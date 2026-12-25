@@ -1079,7 +1079,6 @@ class LsfgForegroundService : Service() {
                         multiplier = cfg.multiplier,
                         flowScale = cfg.flowScale,
                         performance = false, // LSFG 4.0 has no quality/performance shader split
-                        antiArtifacts = cfg.antiArtifacts,
                         framegenFp16 = cfg.framegenFp16,
                         npuPostProcessing = cfg.npuPostProcessingEnabled,
                         npuPreset = cfg.npuPostProcessingPreset.nativeValue,
@@ -1368,7 +1367,7 @@ class LsfgForegroundService : Service() {
 
     /**
      * Tear down and re-create the native LSFG context so a parameter change from
-     * the live drawer (multiplier, flow scale, anti-artifacts switch) actually
+     * the live drawer (multiplier, flow scale) actually
      * takes effect. The shaders and pipeline state are baked at initContext time;
      * there's no in-place update path.
      *
@@ -1450,7 +1449,6 @@ class LsfgForegroundService : Service() {
                         multiplier = cfg.multiplier,
                         flowScale = cfg.flowScale,
                         performance = false, // LSFG 4.0 has no quality/performance shader split
-                        antiArtifacts = cfg.antiArtifacts,
                         framegenFp16 = cfg.framegenFp16,
                         npuPostProcessing = cfg.npuPostProcessingEnabled,
                         npuPreset = cfg.npuPostProcessingPreset.nativeValue,

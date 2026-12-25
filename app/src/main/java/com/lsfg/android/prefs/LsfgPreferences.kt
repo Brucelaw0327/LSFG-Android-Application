@@ -10,7 +10,6 @@ data class LsfgConfig(
     val lsfgEnabled: Boolean,
     val multiplier: Int,
     val flowScale: Float,
-    val antiArtifacts: Boolean,
     /**
      * When true, the render loop loads the half-precision LSFG 4.0 SPIR-V
      * variants from lsfg-vk.dll (RCDATA resource IDs 134..163, cached under
@@ -228,7 +227,6 @@ class LsfgPreferences(ctx: Context) {
         lsfgEnabled = prefs.getBoolean(KEY_LSFG_ENABLED, true),
         multiplier = prefs.getInt(KEY_MULTIPLIER, 2).coerceIn(2, 8),
         flowScale = prefs.getFloat(KEY_FLOW_SCALE, 0.6f).coerceIn(0.25f, 1.0f),
-        antiArtifacts = prefs.getBoolean(KEY_ANTI_ARTIFACTS, false),
         framegenFp16 = prefs.getBoolean(KEY_FRAMEGEN_FP16, false),
         targetPackage = prefs.getString(KEY_TARGET, null),
         captureSource = CaptureSource.fromPref(prefs.getString(KEY_CAPTURE_SOURCE, null)),
@@ -298,7 +296,6 @@ class LsfgPreferences(ctx: Context) {
     fun setLsfgEnabled(value: Boolean) = prefs.edit().putBoolean(KEY_LSFG_ENABLED, value).apply()
     fun setMultiplier(value: Int) = prefs.edit().putInt(KEY_MULTIPLIER, value).apply()
     fun setFlowScale(value: Float) = prefs.edit().putFloat(KEY_FLOW_SCALE, value).apply()
-    fun setAntiArtifacts(value: Boolean) = prefs.edit().putBoolean(KEY_ANTI_ARTIFACTS, value).apply()
     fun setFramegenFp16(value: Boolean) = prefs.edit().putBoolean(KEY_FRAMEGEN_FP16, value).apply()
     fun setTargetPackage(pkg: String?) = prefs.edit().putString(KEY_TARGET, pkg).apply()
     fun setCaptureSource(value: CaptureSource) = prefs.edit()
@@ -384,7 +381,6 @@ class LsfgPreferences(ctx: Context) {
         private const val KEY_LSFG_ENABLED = "lsfg_enabled"
         private const val KEY_MULTIPLIER = "multiplier"
         private const val KEY_FLOW_SCALE = "flow_scale"
-        private const val KEY_ANTI_ARTIFACTS = "anti_artifacts"
         private const val KEY_FRAMEGEN_FP16 = "framegen_fp16"
         private const val KEY_TARGET = "target_pkg"
         private const val KEY_CAPTURE_SOURCE = "capture_source"

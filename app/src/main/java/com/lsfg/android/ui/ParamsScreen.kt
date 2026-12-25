@@ -151,16 +151,6 @@ fun ParamsFrameGenPacingScreen(nav: NavHostController) {
 
             Spacer(Modifier.height(8.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ToggleRow(
-                icon = Icons.Filled.AutoFixHigh,
-                title = stringResource(R.string.param_anti_artifacts),
-                description = stringResource(R.string.param_anti_artifacts_desc),
-                checked = state.antiArtifacts,
-                onCheckedChange = {
-                    prefs.setAntiArtifacts(it)
-                    refreshConfigState(prefs)
-                },
-            )
             if (fp16Available) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 ToggleRow(

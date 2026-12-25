@@ -29,7 +29,6 @@ private val shared: MutableStateFlow<LsfgConfig> = MutableStateFlow(
         lsfgEnabled = true,
         multiplier = 2,
         flowScale = 0.6f,
-        antiArtifacts = false,
         framegenFp16 = false,
         targetPackage = null,
         captureSource = CaptureSource.MEDIA_PROJECTION,

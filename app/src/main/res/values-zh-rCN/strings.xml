@@ -85,8 +85,6 @@
     <string name="param_multiplier_desc">每个真实帧生成的帧数。2 = 每两帧之间插一帧。手机上建议 3–4。</string>
     <string name="param_flow_scale">光流缩放</string>
     <string name="param_flow_scale_desc">内部运动估计的分辨率。越低越快但越不精确。</string>
-    <string name="param_anti_artifacts">抗伪影模式</string>
-    <string name="param_anti_artifacts_desc">在镜头快速移动时抑制生成帧，减少角色残缺和扭曲。默认关闭。</string>
     <string name="param_framegen_fp16">FP16 帧生成着色器</string>
     <string name="param_framegen_fp16_desc">使用 lsfg-vk.dll 内预编译的半精度 SPIR-V 着色器变体代替全精度版本。降低 GPU 负载和显存带宽。画质几乎相同；出现异常时自动回退 FP32。</string>
     <string name="param_npu_post">NPU 图像增强</string>
@@ -195,7 +193,7 @@
     <string name="benchmark_title">基准测试</string>
     <string name="benchmark_home_button">运行基准测试</string>
     <string name="benchmark_intro">以固定预设连续运行三轮（倍率 ×2、×3、×4）并生成可分享的报告。在性能调整前后运行作为基准，用于对比差异。</string>
-    <string name="benchmark_preset_summary">光流缩放 0.70 · 性能模式 开 · 抗伪影 关 · 后处理 关 · 垂直同步 自动</string>
+    <string name="benchmark_preset_summary">光流缩放 0.70 · 性能模式 开 · 后处理 关 · 垂直同步 自动</string>
     <string name="benchmark_duration_summary">每轮：60 秒采样 + 2 秒预热。总计约 3 分钟，另加目标应用启动时间。</string>
     <string name="benchmark_dual_precision_summary">此 GPU 支持 FP16——基准测试将跑两遍（先 FP32 后 FP16），在同一报告中直接对比数据。</string>
     <string name="benchmark_requires_target">请先选择目标应用（在“自动悬浮层”页面）。</string>
@@ -258,7 +256,6 @@
     <string name="legal_important">重要提示</string>
     <string name="drawer_section_framegen">帧生成</string>
     <string name="drawer_label_lsfg_fg">LSFG 帧生成</string>
-    <string name="drawer_label_antialias">抗伪影</string>
     <string name="drawer_label_fp16">FP16 帧生成着色器</string>
     <string name="drawer_label_mult">帧倍率</string>
     <string name="drawer_label_flow_scale">光流缩放</string>
@@ -317,7 +314,7 @@
     <string name="tut_fg_1_title">5. 帧生成与节奏 — 第 1 步</string>
     <string name="tut_fg_1_desc">此分区汇集了控制帧生成行为的所有设置。</string>
     <string name="tut_fg_2_title">5. 帧生成与节奏 — 第 2 步</string>
-    <string name="tut_fg_2_desc">这些是我认为在骁龙 8 Elite Gen 5 等顶级设备上的最优设置——这类芯片上光流缩放可以放心拉到 1。即使是旗舰机，我也建议使用 LSFG 的性能变体而非标准变体。抗伪影模式仍是实验性的，不建议开启。</string>
+    <string name="tut_fg_2_desc">这些是我认为在骁龙 8 Elite Gen 5 等顶级设备上的最优设置——这类芯片上光流缩放可以放心拉到 1。即使是旗舰机，我也建议使用 LSFG 的性能变体而非标准变体。</string>
     <string name="tut_launch_1_title">6. 启动悬浮层 — 第 1 步</string>
     <string name="tut_launch_1_desc">全部配置完成后，点按“启动 LSFG 会话”，即可同时启动目标应用和帧生成悬浮层。</string>
     <string name="tut_launch_2_title">6. 启动悬浮层 — 第 2 步</string>
