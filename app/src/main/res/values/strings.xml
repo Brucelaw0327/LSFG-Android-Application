@@ -53,10 +53,6 @@
     <string name="param_overlay_mode_desc">Choose how to open the in-game settings panel: a draggable floating icon, or a swipe-from-edge drawer.</string>
     <string name="overlay_mode_icon_button">Icon button</string>
     <string name="overlay_mode_drawer">Drawer</string>
-    <string name="overlay_mode_drawer_warning_title">Use the swipe drawer?</string>
-    <string name="overlay_mode_drawer_warning_body">On some devices the edge-swipe drawer may not respond, leaving you stuck on the overlay with no way to close it from inside the game. The floating icon is the recommended option. Continue with the drawer?</string>
-    <string name="overlay_mode_drawer_warning_confirm">Use drawer</string>
-    <string name="overlay_mode_drawer_warning_cancel">Cancel</string>
     <string name="section_hud">HUD</string>
     <string name="section_trusted_overlay">Touch pass-through</string>
     <string name="param_trusted_overlay">Trusted overlay (Accessibility)</string>
@@ -296,7 +292,7 @@
     <string name="tut_overlay_1_title">4. Overlay &amp; display — step 1</string>
     <string name="tut_overlay_1_desc">This section holds every setting related to the LSFG overlay and how it is displayed on screen.</string>
     <string name="tut_overlay_2_title">4. Overlay &amp; display — step 2</string>
-    <string name="tut_overlay_2_desc">This setting controls how the overlay menu opens during a session. The default is an icon button: tap it during a session to open the live settings drawer. You can also switch to a slide-in drawer (drag from the screen edge toward the center). Warning: drawer mode is unreliable on some Android devices and may leave you unable to open the menu or even dismiss the overlay. If that happens you may need to reboot to recover icon mode. The icon button is recommended.</string>
+    <string name="tut_overlay_2_desc">This setting controls how the overlay menu opens during a session. The default is an icon button: tap it during a session to open the live settings drawer. You can also switch to a slide-in drawer (drag from the screen edge toward the center).</string>
     <string name="tut_overlay_3_title">4. Overlay &amp; display — step 3</string>
     <string name="tut_overlay_3_desc">If your device supports the drawer, use this setting to choose which edge it docks to (left, right, top, bottom).</string>
     <string name="tut_overlay_4_title">4. Overlay &amp; display — step 4</string>

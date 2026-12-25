@@ -53,10 +53,6 @@
     <string name="param_overlay_mode_desc">选择打开游戏内设置面板的方式：可拖动的悬浮图标，或从屏幕边缘滑出的抽屉。</string>
     <string name="overlay_mode_icon_button">悬浮图标</string>
     <string name="overlay_mode_drawer">抽屉</string>
-    <string name="overlay_mode_drawer_warning_title">使用滑动抽屉？</string>
-    <string name="overlay_mode_drawer_warning_body">部分设备上边缘滑动抽屉可能无响应，导致你被困在悬浮层里、无法从游戏内部关闭它。推荐使用悬浮图标。仍要使用抽屉吗？</string>
-    <string name="overlay_mode_drawer_warning_confirm">使用抽屉</string>
-    <string name="overlay_mode_drawer_warning_cancel">取消</string>
     <string name="section_hud">HUD</string>
     <string name="section_trusted_overlay">触摸穿透</string>
     <string name="param_trusted_overlay">受信任悬浮层（无障碍）</string>
@@ -296,7 +292,7 @@
     <string name="tut_overlay_1_title">4. 悬浮层与显示 — 第 1 步</string>
     <string name="tut_overlay_1_desc">此分区包含与 LSFG 悬浮层及其屏幕显示方式相关的全部设置。</string>
     <string name="tut_overlay_2_title">4. 悬浮层与显示 — 第 2 步</string>
-    <string name="tut_overlay_2_desc">此设置控制会话中如何打开悬浮层菜单。默认是图标按钮：会话期间点按它即可打开实时设置抽屉。也可以切换为滑入式抽屉（从屏幕边缘向中心拖动）。警告：某些 Android 设备上抽屉模式不可靠，可能导致无法打开菜单、甚至无法关闭悬浮层。若遇到这种情况，可能需要重启设备才能恢复图标模式。建议优先使用图标按钮。</string>
+    <string name="tut_overlay_2_desc">此设置控制会话中如何打开悬浮层菜单。默认是图标按钮：会话期间点按它即可打开实时设置抽屉。也可以切换为滑入式抽屉（从屏幕边缘向中心拖动）。</string>
     <string name="tut_overlay_3_title">4. 悬浮层与显示 — 第 3 步</string>
     <string name="tut_overlay_3_desc">如果你的设备支持抽屉，可以用此设置选择它停靠在屏幕哪一侧（左、右、上、下）。</string>
     <string name="tut_overlay_4_title">4. 悬浮层与显示 — 第 4 步</string>

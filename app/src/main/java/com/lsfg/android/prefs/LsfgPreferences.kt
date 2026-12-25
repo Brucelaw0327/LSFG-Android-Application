@@ -73,9 +73,8 @@ enum class DrawerEdge(val prefValue: String) {
  *
  *  - [ICON_BUTTON] (default): a small draggable circular icon floats on top of the
  *    target app. Tapping it opens the same settings panel from the chosen edge.
- *  - [DRAWER]: legacy edge-swipe handle. Reliable on most devices but a few OEM
- *    skins clip TYPE_APPLICATION_OVERLAY edges so the user can end up unable to
- *    drag the drawer back closed — see the warning shown in the UI.
+ *  - [DRAWER]: edge-swipe handle in its own fixed-size window, inset from the
+ *    screen edge to avoid OEM gesture-area clipping.
  */
 enum class OverlayMode(val prefValue: String) {
     ICON_BUTTON("icon_button"),
