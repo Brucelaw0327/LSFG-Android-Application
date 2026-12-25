@@ -1272,8 +1272,10 @@ class SettingsDrawerOverlay(
                     val periodNs = (1_000_000_000.0 / override.hz).toLong()
                     runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
                 }
-                // For ON+AUTO we don't know the display rate from here; the next
-                // overlay re-show will re-read prefs and set the correct period.
+                // ON+AUTO: re-apply the live vsync period detected by OverlayManager.
+                if (prefs.load().vsyncRefreshOverride == VsyncRefreshOverride.AUTO) {
+                    OverlayManager.onVsyncAutoModeSelected()
+                }
             }
         })
 
@@ -1312,9 +1314,13 @@ class SettingsDrawerOverlay(
                 setOnClickListener {
                     prefs.setVsyncRefreshOverride(option)
                     paintRefreshChips(option)
-                    if (prefs.load().vsyncAlignmentEnabled && option.hz > 0) {
-                        val periodNs = (1_000_000_000.0 / option.hz).toLong()
-                        runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
+                    if (prefs.load().vsyncAlignmentEnabled) {
+                        if (option.hz > 0) {
+                            val periodNs = (1_000_000_000.0 / option.hz).toLong()
+                            runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
+                        } else {
+                            OverlayManager.onVsyncAutoModeSelected()
+                        }
                     }
                 }
             }
