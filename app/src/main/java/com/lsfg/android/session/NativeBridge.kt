@@ -86,7 +86,6 @@ object NativeBridge {
         gpuStrength: Float,
         emaAlpha: Float,
         outlierRatio: Float,
-        vsyncSlackMs: Float,
         queueDepth: Int,
     ): Int
 
@@ -213,7 +212,6 @@ object NativeBridge {
     external fun setPacingParams(
         emaAlpha: Float,
         outlierRatio: Float,
-        vsyncSlackMs: Float,
         queueDepth: Int,
     )
 

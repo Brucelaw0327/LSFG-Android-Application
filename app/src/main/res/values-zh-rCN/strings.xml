@@ -214,8 +214,6 @@
     <string name="state_on">开</string>
     <string name="state_off">关</string>
     <string name="state_none">无</string>
-    <string name="preset_smooth">流畅</string>
-    <string name="preset_balanced">均衡</string>
     <string name="preset_low_latency">低延迟</string>
     <string name="preset_custom">自定义</string>
     <string name="preset_custom_long">自定义（游戏内悬浮面板调节）</string>
@@ -232,14 +230,12 @@
     <string name="home_not_ready">完成下方第 1、2 步即可开启会话。</string>
     <string name="home_pacing_title">节奏预设</string>
     <string name="home_pacing_current">当前预设：%1$s</string>
-    <string name="home_pacing_guide">流畅——画面最稳，适合看视频、慢节奏游戏；操作响应稍慢。
-低延迟——操作最跟手，适合快节奏射击/动作游戏；帧率波动时偶尔顿一下。
-均衡——两者折中，大多数场景直接选这个。</string>
+    <string name="home_pacing_guide">低延迟——待处理帧队列最短，操作最跟手；帧率波动时旧帧会被直接丢弃，偶尔顿一下。可在游戏内悬浮面板微调 EMA、离群阈值与队列深度。</string>
     <string name="home_more">更多</string>
     <string name="home_reread_legal">重新阅读法律声明</string>
     <string name="params_fg_title">LSFG 帧生成</string>
     <string name="params_fg_desc">帧生成总开关。关闭 = 原始捕获直通（不做插帧）。</string>
-    <string name="params_pacing_desc">节奏控制生成帧的时机——预设与垂直同步对齐。完整的节奏调节只能在游戏内悬浮层菜单中进行（高级 EMA/松弛/队列滑块）。</string>
+    <string name="params_pacing_desc">节奏控制生成帧的时机。默认采用低延迟队列；进阶调节（EMA、离群阈值、队列深度）在游戏内悬浮层菜单中进行。</string>
     <string name="fmt_current_preset">当前预设：%1$s</string>
     <string name="fmt_vsync">垂直同步对齐：%1$s</string>
     <string name="params_changes_note">更改在下次会话开始时生效。会话进行中时，可打开游戏内抽屉实时调整数值。</string>
@@ -270,7 +266,6 @@
     <string name="drawer_advanced_note">手动更改会将预设切换为自定义。错误配置可能降低流畅度。</string>
     <string name="drawer_label_ema">EMA 平滑系数</string>
     <string name="drawer_label_outlier">离群帧比例</string>
-    <string name="drawer_label_slack">垂直同步松弛</string>
     <string name="drawer_label_queue">队列深度</string>
     <string name="drawer_reset">恢复默认</string>
     <string name="drawer_section_gpu">画质 — GPU</string>

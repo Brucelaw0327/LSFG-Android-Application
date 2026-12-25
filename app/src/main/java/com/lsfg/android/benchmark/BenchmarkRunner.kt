@@ -19,9 +19,7 @@ object BenchmarkRunner {
     private const val INTERVAL_BUF_SIZE = 128
 
     /** Vsync alignment threshold: a post interval within ±2 ms of the nominal
-     *  vsync period counts as aligned. The native pacer's slack is configurable
-     *  (PacingDefaults.VSYNC_SLACK_MS = 2.0); we use the same default here so
-     *  the metric tracks what the pacer is trying to achieve. */
+     *  vsync period counts as aligned. */
     private const val VSYNC_SLACK_NS: Long = 2_000_000L
 
     /** A post interval larger than 2× the nominal vsync period counts as a

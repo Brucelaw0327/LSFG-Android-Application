@@ -590,8 +590,6 @@ fun HomeScreen(nav: NavHostController) {
                 text = stringResource(
                     R.string.home_pacing_current,
                     when (state.pacingPreset) {
-                        PacingPreset.SMOOTH -> stringResource(R.string.preset_smooth)
-                        PacingPreset.BALANCED -> stringResource(R.string.preset_balanced)
                         PacingPreset.LOW_LATENCY -> stringResource(R.string.preset_low_latency)
                         else -> stringResource(R.string.preset_custom_long)
                     },
@@ -601,24 +599,6 @@ fun HomeScreen(nav: NavHostController) {
             )
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = state.pacingPreset == PacingPreset.SMOOTH,
-                    onClick = {
-                        prefs.setPacingPreset(PacingPreset.SMOOTH)
-                        refreshConfigState(prefs)
-                    },
-                    label = { Text(stringResource(R.string.preset_smooth)) },
-                    modifier = Modifier.weight(1f),
-                )
-                FilterChip(
-                    selected = state.pacingPreset == PacingPreset.BALANCED,
-                    onClick = {
-                        prefs.setPacingPreset(PacingPreset.BALANCED)
-                        refreshConfigState(prefs)
-                    },
-                    label = { Text(stringResource(R.string.preset_balanced)) },
-                    modifier = Modifier.weight(1f),
-                )
                 FilterChip(
                     selected = state.pacingPreset == PacingPreset.LOW_LATENCY,
                     onClick = {

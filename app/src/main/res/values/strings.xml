@@ -214,8 +214,6 @@
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="state_none">None</string>
-    <string name="preset_smooth">Smooth</string>
-    <string name="preset_balanced">Balanced</string>
     <string name="preset_low_latency">Low latency</string>
     <string name="preset_custom">Custom</string>
     <string name="preset_custom_long">Custom (adjust in the in-game overlay)</string>
@@ -232,14 +230,12 @@
     <string name="home_not_ready">Complete steps 1 and 2 below to start a session.</string>
     <string name="home_pacing_title">Pacing preset</string>
     <string name="home_pacing_current">Current preset: %1$s</string>
-    <string name="home_pacing_guide">Smooth — steadiest picture, best for video and slow-paced games; slightly slower response.
-Low latency — the most responsive input, best for fast shooters/action games; occasional stutter when frame rate fluctuates.
-Balanced — the middle ground; pick this for most scenarios.</string>
+    <string name="home_pacing_guide">Low latency — shortest pending-frame queue for the most responsive input; stale frames are dropped when frame rate fluctuates, which can cause an occasional hitch. EMA, outlier ratio and queue depth can be tuned in the in-game overlay.</string>
     <string name="home_more">More</string>
     <string name="home_reread_legal">Read the legal notice again</string>
     <string name="params_fg_title">LSFG frame generation</string>
     <string name="params_fg_desc">Master switch for frame generation. Off = raw capture passthrough (no interpolation).</string>
-    <string name="params_pacing_desc">Pacing controls when generated frames are delivered — presets and VSync alignment. Full pacing tuning lives in the in-game overlay menu (advanced EMA/slack/queue sliders).</string>
+    <string name="params_pacing_desc">Pacing controls when generated frames are delivered. Low latency is the default; advanced tuning (EMA, outlier ratio, queue depth) lives in the in-game overlay menu.</string>
     <string name="fmt_current_preset">Current preset: %1$s</string>
     <string name="fmt_vsync">VSync alignment: %1$s</string>
     <string name="params_changes_note">Changes take effect when the next session starts. While a session is running, open the in-game drawer to tweak values live.</string>
@@ -270,7 +266,6 @@ Balanced — the middle ground; pick this for most scenarios.</string>
     <string name="drawer_advanced_note">Manual changes switch the preset to Custom. Misconfiguration may reduce smoothness.</string>
     <string name="drawer_label_ema">EMA smoothing</string>
     <string name="drawer_label_outlier">Outlier ratio</string>
-    <string name="drawer_label_slack">VSync slack</string>
     <string name="drawer_label_queue">Queue depth</string>
     <string name="drawer_reset">Reset defaults</string>
     <string name="drawer_section_gpu">Image quality — GPU</string>

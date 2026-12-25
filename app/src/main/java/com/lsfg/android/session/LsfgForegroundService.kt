@@ -1069,7 +1069,7 @@ class LsfgForegroundService : Service() {
                 val cacheDir = File(filesDir, "spirv").absolutePath
                 val pacing = PacingDefaults.forPreset(
                     cfg.pacingPreset,
-                    PacingDefaults.Params(cfg.emaAlpha, cfg.outlierRatio, cfg.vsyncSlackMs, cfg.queueDepth),
+                    PacingDefaults.Params(cfg.emaAlpha, cfg.outlierRatio, cfg.queueDepth),
                 )
                 fun callInitContext(): Int = runCatching {
                     NativeBridge.initContext(
@@ -1101,7 +1101,6 @@ class LsfgForegroundService : Service() {
                         gpuStrength = cfg.gpuStrength,
                         emaAlpha = pacing.emaAlpha,
                         outlierRatio = pacing.outlierRatio,
-                        vsyncSlackMs = pacing.vsyncSlackMs,
                         queueDepth = pacing.queueDepth,
                     )
                 }.getOrElse { e ->
@@ -1439,7 +1438,7 @@ class LsfgForegroundService : Service() {
                 }
                 val pacing = PacingDefaults.forPreset(
                     cfg.pacingPreset,
-                    PacingDefaults.Params(cfg.emaAlpha, cfg.outlierRatio, cfg.vsyncSlackMs, cfg.queueDepth),
+                    PacingDefaults.Params(cfg.emaAlpha, cfg.outlierRatio, cfg.queueDepth),
                 )
                 fun callInitContext(): Int = runCatching {
                     NativeBridge.initContext(
@@ -1471,7 +1470,6 @@ class LsfgForegroundService : Service() {
                         gpuStrength = cfg.gpuStrength,
                         emaAlpha = pacing.emaAlpha,
                         outlierRatio = pacing.outlierRatio,
-                        vsyncSlackMs = pacing.vsyncSlackMs,
                         queueDepth = pacing.queueDepth,
                     )
                 }.getOrElse { -1 }

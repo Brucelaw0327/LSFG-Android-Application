@@ -1134,11 +1134,6 @@ class SettingsDrawerOverlay(
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             typeface = android.graphics.Typeface.create(typeface, android.graphics.Typeface.BOLD)
         }
-        val slackValue = TextView(ctx).apply {
-            setTextColor(COLOR_PRIMARY)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            typeface = android.graphics.Typeface.create(typeface, android.graphics.Typeface.BOLD)
-        }
         val queueValue = TextView(ctx).apply {
             setTextColor(COLOR_PRIMARY)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -1147,7 +1142,6 @@ class SettingsDrawerOverlay(
 
         val emaBar = SeekBar(ctx)
         val outlierBar = SeekBar(ctx)
-        val slackBar = SeekBar(ctx)
         val queueBar = SeekBar(ctx)
 
         // Guard flag: true while we programmatically update sliders via preset so
@@ -1162,13 +1156,12 @@ class SettingsDrawerOverlay(
             val cfg = prefs.load()
             val p = PacingDefaults.forPreset(
                 cfg.pacingPreset,
-                PacingDefaults.Params(cfg.emaAlpha, cfg.outlierRatio, cfg.vsyncSlackMs, cfg.queueDepth),
+                PacingDefaults.Params(cfg.emaAlpha, cfg.outlierRatio, cfg.queueDepth),
             )
             runCatching {
                 NativeBridge.setPacingParams(
                     p.emaAlpha,
                     p.outlierRatio,
-                    p.vsyncSlackMs,
                     p.queueDepth,
                 )
             }
@@ -1177,8 +1170,6 @@ class SettingsDrawerOverlay(
         // Preset chip row with in-place visual updates (chips keep their views
         // and only toggle colors, so the click never fights a view re-parent).
         val presetItems = listOf(
-            PacingPreset.SMOOTH to ctx.getString(R.string.preset_smooth),
-            PacingPreset.BALANCED to ctx.getString(R.string.preset_balanced),
             PacingPreset.LOW_LATENCY to ctx.getString(R.string.preset_low_latency),
             PacingPreset.CUSTOM to ctx.getString(R.string.preset_custom),
         )
@@ -1225,18 +1216,15 @@ class SettingsDrawerOverlay(
             paintPresetChips(preset)
             if (preset != PacingPreset.CUSTOM) {
                 applyingPreset = true
-                val p = PacingDefaults.forPreset(preset, PacingDefaults.Params(0f, 0f, 0f, 0))
+                val p = PacingDefaults.forPreset(preset, PacingDefaults.Params(0f, 0f, 0))
                 prefs.setEmaAlpha(p.emaAlpha)
                 prefs.setOutlierRatio(p.outlierRatio)
-                prefs.setVsyncSlackMs(p.vsyncSlackMs)
                 prefs.setQueueDepth(p.queueDepth)
                 emaBar.progress = (((p.emaAlpha - 0.05f) / 0.01f).toInt()).coerceIn(0, 45)
                 outlierBar.progress = (((p.outlierRatio - 2.0f) / 0.5f).toInt()).coerceIn(0, 12)
-                slackBar.progress = (((p.vsyncSlackMs - 1.0f) / 0.5f).toInt()).coerceIn(0, 8)
                 queueBar.progress = (p.queueDepth - 2).coerceIn(0, 4)
                 emaValue.text = "%.2f".format(p.emaAlpha)
                 outlierValue.text = "%.1f×".format(p.outlierRatio)
-                slackValue.text = "%.1f ms".format(p.vsyncSlackMs)
                 queueValue.text = "${p.queueDepth}"
                 applyingPreset = false
             }
@@ -1404,15 +1392,6 @@ class SettingsDrawerOverlay(
         advanced.addView(outlierBar)
         advanced.addView(sectionSpacer(8))
 
-        advanced.addView(sliderRow(ctx.getString(R.string.drawer_label_slack), slackValue))
-        attachAdvancedSlider(
-            slackBar, slackValue, { "%.1f ms".format(it) },
-            min = 1.0f, step = 0.5f, steps = 8,
-            initialValue = initial.vsyncSlackMs,
-        ) { prefs.setVsyncSlackMs(it) }
-        advanced.addView(slackBar)
-        advanced.addView(sectionSpacer(8))
-
         advanced.addView(sliderRow(ctx.getString(R.string.drawer_label_queue), queueValue))
         attachAdvancedSlider(
             queueBar, queueValue, { "${it.toInt()}" },
@@ -1435,7 +1414,7 @@ class SettingsDrawerOverlay(
             }
             setOnClickListener {
                 // applyPreset handles prefs + slider refresh + paint + pushPacing.
-                applyPreset(PacingPreset.BALANCED)
+                applyPreset(PacingPreset.LOW_LATENCY)
             }
         })
     }

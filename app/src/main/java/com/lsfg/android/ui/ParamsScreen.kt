@@ -179,11 +179,9 @@ fun ParamsFrameGenPacingScreen(nav: NavHostController) {
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.fmt_current_preset, when (state.pacingPreset.name) {
-                    "SMOOTH" -> stringResource(R.string.preset_smooth)
-                    "BALANCED" -> stringResource(R.string.preset_balanced)
                     "LOW_LATENCY" -> stringResource(R.string.preset_low_latency)
                     else -> stringResource(R.string.preset_custom)
-                }                ) + " · " + stringResource(
+                }) + " · " + stringResource(
                     R.string.fmt_vsync,
                     stringResource(if (state.vsyncAlignmentEnabled) R.string.state_on else R.string.state_off),
                 ),

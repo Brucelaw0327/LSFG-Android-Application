@@ -50,7 +50,6 @@ data class LsfgConfig(
     val vsyncRefreshOverride: VsyncRefreshOverride,
     val emaAlpha: Float,
     val outlierRatio: Float,
-    val vsyncSlackMs: Float,
     val queueDepth: Int,
     val autoEnabledApps: Set<String>,
     val trustedOverlay: Boolean,
@@ -150,14 +149,12 @@ enum class GpuPostProcessingStage(val prefValue: String, val nativeValue: Int) {
 }
 
 enum class PacingPreset(val prefValue: String) {
-    SMOOTH("smooth"),
-    BALANCED("balanced"),
     LOW_LATENCY("low_latency"),
     CUSTOM("custom");
 
     companion object {
         fun fromPref(value: String?): PacingPreset =
-            values().firstOrNull { it.prefValue == value } ?: BALANCED
+            values().firstOrNull { it.prefValue == value } ?: LOW_LATENCY
     }
 }
 
@@ -199,18 +196,15 @@ enum class GpuPostProcessingMethod(val prefValue: String, val nativeValue: Int) 
 }
 
 object PacingDefaults {
-    const val EMA_ALPHA: Float = 0.125f
-    const val OUTLIER_RATIO: Float = 4.0f
-    const val VSYNC_SLACK_MS: Float = 2.0f
-    const val QUEUE_DEPTH: Int = 4
+    const val EMA_ALPHA: Float = 0.2f
+    const val OUTLIER_RATIO: Float = 3.0f
+    const val QUEUE_DEPTH: Int = 2
     const val VSYNC_ALIGNMENT: Boolean = true
 
-    data class Params(val emaAlpha: Float, val outlierRatio: Float, val vsyncSlackMs: Float, val queueDepth: Int)
+    data class Params(val emaAlpha: Float, val outlierRatio: Float, val queueDepth: Int)
 
     fun forPreset(preset: PacingPreset, custom: Params): Params = when (preset) {
-        PacingPreset.SMOOTH -> Params(0.08f, 6.0f, 3.0f, 6)
-        PacingPreset.BALANCED -> Params(EMA_ALPHA, OUTLIER_RATIO, VSYNC_SLACK_MS, QUEUE_DEPTH)
-        PacingPreset.LOW_LATENCY -> Params(0.2f, 3.0f, 1.5f, 2)
+        PacingPreset.LOW_LATENCY -> Params(EMA_ALPHA, OUTLIER_RATIO, QUEUE_DEPTH)
         PacingPreset.CUSTOM -> custom
     }
 }
@@ -259,7 +253,6 @@ class LsfgPreferences(ctx: Context) {
         vsyncRefreshOverride = VsyncRefreshOverride.fromPref(prefs.getString(KEY_VSYNC_OVERRIDE, null)),
         emaAlpha = prefs.getFloat(KEY_EMA_ALPHA, PacingDefaults.EMA_ALPHA).coerceIn(0.05f, 0.5f),
         outlierRatio = prefs.getFloat(KEY_OUTLIER_RATIO, PacingDefaults.OUTLIER_RATIO).coerceIn(2.0f, 8.0f),
-        vsyncSlackMs = prefs.getFloat(KEY_VSYNC_SLACK_MS, PacingDefaults.VSYNC_SLACK_MS).coerceIn(1.0f, 5.0f),
         queueDepth = prefs.getInt(KEY_QUEUE_DEPTH, PacingDefaults.QUEUE_DEPTH).coerceIn(2, 6),
         autoEnabledApps = decodeAutoEnabledApps(prefs.getString(KEY_AUTO_ENABLED_APPS, null)),
         trustedOverlay = prefs.getBoolean(KEY_TRUSTED_OVERLAY, false),
@@ -365,7 +358,6 @@ class LsfgPreferences(ctx: Context) {
         .apply()
     fun setEmaAlpha(value: Float) = prefs.edit().putFloat(KEY_EMA_ALPHA, value.coerceIn(0.05f, 0.5f)).apply()
     fun setOutlierRatio(value: Float) = prefs.edit().putFloat(KEY_OUTLIER_RATIO, value.coerceIn(2.0f, 8.0f)).apply()
-    fun setVsyncSlackMs(value: Float) = prefs.edit().putFloat(KEY_VSYNC_SLACK_MS, value.coerceIn(1.0f, 5.0f)).apply()
     fun setQueueDepth(value: Int) = prefs.edit().putInt(KEY_QUEUE_DEPTH, value.coerceIn(2, 6)).apply()
 
     fun setTrustedOverlay(value: Boolean) = prefs.edit().putBoolean(KEY_TRUSTED_OVERLAY, value).apply()
@@ -417,7 +409,6 @@ class LsfgPreferences(ctx: Context) {
         private const val KEY_VSYNC_OVERRIDE = "vsync_refresh_override"
         private const val KEY_EMA_ALPHA = "pacing_ema_alpha"
         private const val KEY_OUTLIER_RATIO = "pacing_outlier_ratio"
-        private const val KEY_VSYNC_SLACK_MS = "pacing_vsync_slack_ms"
         private const val KEY_QUEUE_DEPTH = "pacing_queue_depth"
         private const val KEY_AUTO_ENABLED_APPS = "auto_enabled_apps"
         private const val KEY_AUTO_OVERLAY_ALWAYS_SHOW = "auto_overlay_always_show"
