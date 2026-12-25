@@ -505,6 +505,14 @@ fun HomeScreen(nav: NavHostController) {
                     modifier = Modifier.weight(1f),
                 )
             }
+            if (state.captureSource == CaptureSource.MEDIA_PROJECTION) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.capture_mode_mp_a11y_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
