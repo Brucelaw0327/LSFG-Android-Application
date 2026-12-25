@@ -15,15 +15,30 @@ class LsfgAccessibilityService : AccessibilityService() {
         if (event == null) return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        // Filter out system UI / IMEs that would otherwise flap the controller.
-        if (pkg.startsWith("com.android.systemui")) return
         if (pkg == packageName) return
+        // Game assistant / system UI overlays fire TYPE_WINDOW_STATE_CHANGED
+        // while the real target app stays resumed. Forwarding those packages
+        // as the foreground app makes the launcher sheet show "Game Assistant"
+        // and triggers the session auto-stop timer.
+        if (pkg in AUXILIARY_OVERLAY_PACKAGES) return
+        LsfgLog.i(TAG, "a11y foreground -> $pkg")
         AutoOverlayController.onForegroundPackage(this, pkg)
     }
 
     override fun onInterrupt() = Unit
 
     companion object {
+        private const val TAG = "LsfgA11y"
+
+        private val AUXILIARY_OVERLAY_PACKAGES = setOf(
+            "com.android.systemui",
+            "com.oplus.games",               // ColorOS 游戏助手 / 游戏空间浮条
+            "com.coloros.gamesettings",
+            "com.coloros.floatassistant",
+            "com.coloros.assistantscreen",
+            "com.coloros.lockassistant",
+        )
+
         @Volatile
         var instance: LsfgAccessibilityService? = null
             private set
