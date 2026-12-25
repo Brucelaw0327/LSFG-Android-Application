@@ -11,7 +11,6 @@ import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import android.view.Choreographer
 import android.view.Display
@@ -77,9 +76,15 @@ class LauncherDotOverlay(
     private var dotLp: WindowManager.LayoutParams? = null
     private var dotTouchBlocked: Boolean = false
 
+    // DRAWER 模式：边缘把手独立固定尺寸窗口，距屏幕边缘内缩避开 OEM 裁边区；
+    // 面板窗口恒全屏不 resize，避免收起时 gravity/resize 竞态导致把手跳边。
+    private var handleRoot: FrameLayout? = null
+    private var handleLp: WindowManager.LayoutParams? = null
+    private var handleTouchBlocked: Boolean = false
+    private var handleInsetPx: Int = 0
+
     private var screenW: Int = 0
     private var screenH: Int = 0
-    private var edgeStripWidthPx: Int = 0
     private var handleWidthPx: Int = 0
     private var handleHeightPx: Int = 0
     private var panelWidthPx: Int = 0
@@ -152,8 +157,25 @@ class LauncherDotOverlay(
             .onFailure { Log.w(TAG, "setDotTouchBlocked updateViewLayout failed", it) }
     }
 
+    /** DRAWER 把手窗口的可触摸性：展开时穿透到 scrim，收起时恢复可拖动。 */
+    private fun setHandleTouchBlocked(blocked: Boolean) {
+        if (entryMode != OverlayMode.DRAWER) return
+        if (handleTouchBlocked == blocked) return
+        val hRoot = handleRoot ?: return
+        val lp = handleLp ?: return
+        val wm = hostWm ?: return
+        handleTouchBlocked = blocked
+        if (blocked) {
+            lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        } else {
+            lp.flags = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        }
+        runCatching { wm.updateViewLayout(hRoot, lp) }
+            .onFailure { Log.w(TAG, "setHandleTouchBlocked updateViewLayout failed", it) }
+    }
+
     fun show(): Boolean {
-        if (root != null || dotRoot != null) return true
+        if (root != null || dotRoot != null || handleRoot != null) return true
 
         val a11y = LsfgAccessibilityService.instance
         val hostCtx: Context = a11y ?: ctx
@@ -163,9 +185,9 @@ class LauncherDotOverlay(
         val (sw0, sh0) = overlayScreenSize()
         screenW = sw0
         screenH = sh0
-        edgeStripWidthPx = dp(16)
         handleWidthPx = dp(5)
         handleHeightPx = dp(68)
+        handleInsetPx = dp(8)
         iconSizePx = dp(48)
         panelWidthPx = minOf(dp(340), (screenW * 0.85f).toInt())
         panelHeightPx = minOf(dp(340), (screenH * 0.85f).toInt())
@@ -193,29 +215,24 @@ class LauncherDotOverlay(
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
 
         // 面板窗口恒全屏、永不 resize（scrim/panel 靠 View alpha/translation 进出）。
-        // ICON 模式：收起态内容全 GONE + NOT_TOUCHABLE，触摸穿透给游戏；展开清 flag。
-        // DRAWER 模式：保留边缘窄条 resize 到全屏的原有语义。
-        val isIcon = entryMode == OverlayMode.ICON_BUTTON
-        val panelFlags = if (isIcon) {
-            flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        } else {
-            flags
-        }
+        // 两种模式收起态都加 NOT_TOUCHABLE 让触摸穿透，展开时只清 flag；
+        // 入口把手在各自的独立固定尺寸窗口里（悬浮球 / 边缘把手）。
         val lp = WindowManager.LayoutParams(
-            if (isIcon) WindowManager.LayoutParams.MATCH_PARENT else collapsedWindowWidth(),
-            if (isIcon) WindowManager.LayoutParams.MATCH_PARENT else collapsedWindowHeight(),
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             layoutType,
-            panelFlags,
+            flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = if (isIcon) Gravity.TOP or Gravity.START else collapsedWindowGravity()
+            gravity = Gravity.TOP or Gravity.START
             x = 0
             y = 0
             layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
         params = lp
-        if (isIcon) dotTouchBlocked = false
+        dotTouchBlocked = false
+        handleTouchBlocked = false
 
         val rootLayout = FrameLayout(ctx)
         root = rootLayout
@@ -242,21 +259,48 @@ class LauncherDotOverlay(
         applyPanelProgress(panelView, 0f)
         rootLayout.addView(panelView, panelLayoutParams())
 
-        if (entryMode == OverlayMode.DRAWER) {
+        var attached = false
+        runCatching { wm.addView(rootLayout, lp) }
+            .onSuccess { attached = true }
+            .onFailure { Log.w(TAG, "panel addView failed", it) }
+
+        if (entryMode == OverlayMode.DRAWER && attached) {
             val handle = HandleView(ctx).apply {
                 isClickable = false
                 isFocusable = false
             }
             handleView = handle
-            rootLayout.addView(handle, handleLayoutParams())
-            attachEdgeSwipeBehavior(rootLayout)
+            val handleLayout = FrameLayout(ctx).apply {
+                addView(
+                    handle,
+                    FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                    ),
+                )
+            }
+            handleRoot = handleLayout
+            val (hx, hy) = handleWindowPosition()
+            val hlp = WindowManager.LayoutParams(
+                handleWindowWidth(),
+                handleWindowHeight(),
+                layoutType,
+                flags,
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                x = hx
+                y = hy
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+            handleLp = hlp
+            attachEdgeSwipeBehavior(handle)
+            runCatching { wm.addView(handleLayout, hlp) }
+                .onFailure { Log.w(TAG, "handle addView failed", it) }
             startHandlePulse()
+            LsfgLog.i(TAG, "Launcher handle added edge=$drawerEdge x=$hx y=$hy")
         }
-
-        var attached = false
-        runCatching { wm.addView(rootLayout, lp) }
-            .onSuccess { attached = true }
-            .onFailure { Log.w(TAG, "panel addView failed", it) }
 
         if (entryMode == OverlayMode.ICON_BUTTON && attached) {
             // ICON：悬浮球独立窗口，坐标固定在 (iconX, iconY)，永不参与面板开关。
@@ -294,7 +338,7 @@ class LauncherDotOverlay(
     }
 
     fun hide() {
-        if (root == null && dotRoot == null) return
+        if (root == null && dotRoot == null && handleRoot == null) return
         val wm = hostWm
         unregisterDisplayListener()
         settleAnimator?.cancel()
@@ -304,11 +348,15 @@ class LauncherDotOverlay(
         if (wm != null) {
             root?.let { r -> runCatching { wm.removeView(r) }.onFailure { Log.w(TAG, "panel removeView failed", it) } }
             dotRoot?.let { d -> runCatching { wm.removeView(d) }.onFailure { Log.w(TAG, "dot removeView failed", it) } }
+            handleRoot?.let { h -> runCatching { wm.removeView(h) }.onFailure { Log.w(TAG, "handle removeView failed", it) } }
         }
         root = null
         dotRoot = null
         dotLp = null
         dotTouchBlocked = false
+        handleRoot = null
+        handleLp = null
+        handleTouchBlocked = false
         handleView = null
         iconButton = null
         scrim = null
@@ -363,12 +411,15 @@ class LauncherDotOverlay(
         // Reload preferred edge in case the user toggled it via the in-game
         // drawer while the handle was hidden, then rebuild children that are
         // edge-dependent.
-        drawerEdge = LsfgPreferences(ctx).load().drawerEdge
+        val newEdge = LsfgPreferences(ctx).load().drawerEdge
+        if (entryMode == OverlayMode.DRAWER && newEdge != drawerEdge) {
+            LsfgLog.i(TAG, "Launcher handle edge changed $drawerEdge -> $newEdge")
+        }
+        drawerEdge = newEdge
         panelContainer?.let { pv ->
             pv.layoutParams = panelLayoutParams()
             applyPanelProgress(pv, progress)
         }
-        handleView?.layoutParams = handleLayoutParams()
 
         // Clamp icon back inside new screen bounds so it stays visible after a
         // rotation that shrank the relevant axis.
@@ -389,14 +440,25 @@ class LauncherDotOverlay(
                 runCatching { wm.updateViewLayout(dRoot, dLp) }
                     .onFailure { Log.w(TAG, "dot relayout updateViewLayout failed", it) }
             }
-        } else if (lp.width != WindowManager.LayoutParams.MATCH_PARENT ||
-            lp.height != WindowManager.LayoutParams.MATCH_PARENT) {
-            lp.width = collapsedWindowWidth()
-            lp.height = collapsedWindowHeight()
-            lp.gravity = collapsedWindowGravity()
-            lp.x = 0
-            lp.y = 0
+        } else {
+            val hLp = handleLp
+            val hRoot = handleRoot
+            if (hLp != null && hRoot != null && hRoot.isAttachedToWindow) {
+                val (hx, hy) = handleWindowPosition()
+                hLp.width = handleWindowWidth()
+                hLp.height = handleWindowHeight()
+                hLp.x = hx
+                hLp.y = hy
+                runCatching { wm.updateViewLayout(hRoot, hLp) }
+                    .onFailure { Log.w(TAG, "handle relayout updateViewLayout failed", it) }
+                LsfgLog.i(TAG, "Launcher handle relayout edge=$drawerEdge x=$hx y=$hy")
+            }
         }
+        lp.width = WindowManager.LayoutParams.MATCH_PARENT
+        lp.height = WindowManager.LayoutParams.MATCH_PARENT
+        lp.gravity = Gravity.TOP or Gravity.START
+        lp.x = 0
+        lp.y = 0
         runCatching { wm.updateViewLayout(r, lp) }
             .onFailure { Log.w(TAG, "relayoutForCurrentDisplay updateViewLayout failed", it) }
         Log.i(TAG, "Launcher relayout for ${newW}x${newH} mode=$entryMode")
@@ -459,7 +521,6 @@ class LauncherDotOverlay(
                     if (!dragActive && kotlin.math.abs(deltaPx) > slop) {
                         dragActive = true
                         settleAnimator?.cancel()
-                        if (!expanded) expandWindow()
                     }
                     if (dragActive) {
                         val delta = deltaPx / panelTravelPx().toFloat()
@@ -471,11 +532,9 @@ class LauncherDotOverlay(
                     if (dragActive) {
                         val target = if (progress > 0.45f) 1f else 0f
                         animateTo(target)
-                    } else if (!expanded && progress == 0f) {
-                        // A bare tap on the strip pulls the drawer open — this matches
-                        // user expectation when the strip is so narrow that intentional
-                        // dragging from the edge is finicky on tall phones.
-                        openPanelAnimated()
+                    } else if (ev.actionMasked == MotionEvent.ACTION_UP && !expanded && progress == 0f) {
+                        // A bare tap on the handle opens the panel.
+                        animateTo(1f)
                     }
                     dragActive = false
                     true
@@ -494,6 +553,7 @@ class LauncherDotOverlay(
         if (p > 0f) expandWindow()
         // 面板一展开就让球 NOT_TOUCHABLE（alpha=0 的球仍会被命中），去重由内部完成。
         setDotTouchBlocked(p > 0f)
+        setHandleTouchBlocked(p > 0f)
         val panelView = panelContainer ?: return
         panelView.visibility = View.VISIBLE
         applyPanelProgress(panelView, p)
@@ -539,32 +599,6 @@ class LauncherDotOverlay(
     }
 
     /**
-     * Expand the window to MATCH_PARENT and only start the panel slide-in
-     * once WindowManager has actually applied the resize (root laid out at
-     * ~fullscreen). Updating window layout is an async Binder round-trip;
-     * animating immediately sometimes raced the resize, leaving the panel
-     * permanently clipped inside the collapsed window. A 220 ms fallback
-     * keeps the open snappy if the resize notification is late.
-     */
-    private fun openPanelAnimated() {
-        expandWindow()
-        val r = root ?: run { animateTo(1f); return }
-        val started = SystemClock.uptimeMillis()
-        val waiter = object : Runnable {
-            override fun run() {
-                if (root == null) return // hidden while waiting
-                val full = r.width >= screenW * 0.85f && r.height >= screenH * 0.85f
-                if (full || SystemClock.uptimeMillis() - started > 220) {
-                    animateTo(1f)
-                } else {
-                    r.postDelayed(this, 16)
-                }
-            }
-        }
-        r.postDelayed(waiter, 16)
-    }
-
-    /**
      * Authoritative size for this TYPE_APPLICATION_OVERLAY window.
      * resources.displayMetrics on the application context can lag behind a
      * rotation or exclude cutout/system-bar areas; the WindowManager metrics
@@ -590,21 +624,14 @@ class LauncherDotOverlay(
         if (!r.isAttachedToWindow) return
         val lp = params ?: return
 
-        if (entryMode == OverlayMode.ICON_BUTTON) {
-            // 面板窗口恒全屏，展开只清 NOT_TOUCHABLE；尺寸/坐标不动，绝不碰球窗口。
-            val cleared = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
-            if (lp.width == WindowManager.LayoutParams.MATCH_PARENT &&
-                lp.height == WindowManager.LayoutParams.MATCH_PARENT &&
-                lp.flags == cleared) return
-            lp.width = WindowManager.LayoutParams.MATCH_PARENT
-            lp.height = WindowManager.LayoutParams.MATCH_PARENT
-            lp.flags = cleared
-        } else {
-            if (lp.width == WindowManager.LayoutParams.MATCH_PARENT &&
-                lp.height == WindowManager.LayoutParams.MATCH_PARENT) return
-            lp.width = WindowManager.LayoutParams.MATCH_PARENT
-            lp.height = WindowManager.LayoutParams.MATCH_PARENT
-        }
+        // 面板窗口恒全屏，展开只清 NOT_TOUCHABLE；尺寸/坐标不动。
+        val cleared = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        if (lp.width == WindowManager.LayoutParams.MATCH_PARENT &&
+            lp.height == WindowManager.LayoutParams.MATCH_PARENT &&
+            lp.flags == cleared) return
+        lp.width = WindowManager.LayoutParams.MATCH_PARENT
+        lp.height = WindowManager.LayoutParams.MATCH_PARENT
+        lp.flags = cleared
         runCatching { wm.updateViewLayout(r, lp) }
             .onFailure { Log.w(TAG, "expandWindow failed", it) }
     }
@@ -614,23 +641,11 @@ class LauncherDotOverlay(
         val r = root ?: return
         if (!r.isAttachedToWindow) return
         val lp = params ?: return
-
-        if (entryMode == OverlayMode.ICON_BUTTON) {
-            // ICON：面板窗口尺寸/坐标恒全屏不动，收起只加 NOT_TOUCHABLE 让触摸穿透。
-            val blocked = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-            scrim?.visibility = View.GONE
-            panelContainer?.visibility = View.GONE
-            if (lp.flags == blocked) return
-            lp.flags = blocked
-        } else {
-            val targetW = collapsedWindowWidth()
-            val targetH = collapsedWindowHeight()
-            if (lp.width == targetW && lp.height == targetH) return
-            lp.width = targetW
-            lp.height = targetH
-            scrim?.visibility = View.GONE
-            panelContainer?.visibility = View.GONE
-        }
+        val blocked = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        scrim?.visibility = View.GONE
+        panelContainer?.visibility = View.GONE
+        if (lp.flags == blocked) return
+        lp.flags = blocked
         runCatching { wm.updateViewLayout(r, lp) }
             .onFailure { Log.w(TAG, "collapseWindowIfNeeded failed", it) }
     }
@@ -648,28 +663,6 @@ class LauncherDotOverlay(
 
     private fun isVerticalEdge(): Boolean =
         drawerEdge == DrawerEdge.LEFT || drawerEdge == DrawerEdge.RIGHT
-
-    private fun collapsedWindowWidth(): Int = when (entryMode) {
-        OverlayMode.ICON_BUTTON -> iconSizePx
-        OverlayMode.DRAWER ->
-            if (isVerticalEdge()) edgeStripWidthPx else WindowManager.LayoutParams.MATCH_PARENT
-    }
-
-    private fun collapsedWindowHeight(): Int = when (entryMode) {
-        OverlayMode.ICON_BUTTON -> iconSizePx
-        OverlayMode.DRAWER ->
-            if (isVerticalEdge()) WindowManager.LayoutParams.MATCH_PARENT else edgeStripWidthPx
-    }
-
-    private fun collapsedWindowGravity(): Int = when (entryMode) {
-        OverlayMode.ICON_BUTTON -> Gravity.TOP or Gravity.START
-        OverlayMode.DRAWER -> when (drawerEdge) {
-            DrawerEdge.LEFT -> Gravity.TOP or Gravity.START
-            DrawerEdge.RIGHT -> Gravity.TOP or Gravity.END
-            DrawerEdge.TOP -> Gravity.TOP or Gravity.START
-            DrawerEdge.BOTTOM -> Gravity.BOTTOM or Gravity.START
-        }
-    }
 
     private fun panelTravelPx(): Int =
         if (isVerticalEdge()) panelWidthPx.coerceAtLeast(1) else panelHeightPx.coerceAtLeast(1)
@@ -689,22 +682,24 @@ class LauncherDotOverlay(
             )
         }
 
-    private fun handleLayoutParams(): FrameLayout.LayoutParams =
-        if (isVerticalEdge()) {
-            FrameLayout.LayoutParams(
-                handleWidthPx + dp(8),
-                handleHeightPx,
-                Gravity.CENTER_VERTICAL or
-                    (if (drawerEdge == DrawerEdge.LEFT) Gravity.START else Gravity.END),
-            )
-        } else {
-            FrameLayout.LayoutParams(
-                handleHeightPx,
-                handleWidthPx + dp(8),
-                Gravity.CENTER_HORIZONTAL or
-                    (if (drawerEdge == DrawerEdge.TOP) Gravity.TOP else Gravity.BOTTOM),
-            )
+    /** 边缘把手独立窗口尺寸（恒定，不参与面板展开/收起）。 */
+    private fun handleWindowWidth(): Int =
+        if (isVerticalEdge()) handleWidthPx + dp(8) else handleHeightPx
+
+    private fun handleWindowHeight(): Int =
+        if (isVerticalEdge()) handleHeightPx else handleWidthPx + dp(8)
+
+    /** 距屏幕边缘内缩 handleInsetPx，避开 OEM 手势区/裁边区。 */
+    private fun handleWindowPosition(): Pair<Int, Int> {
+        val w = handleWindowWidth()
+        val h = handleWindowHeight()
+        return when (drawerEdge) {
+            DrawerEdge.LEFT -> handleInsetPx to ((screenH - h) / 2).coerceAtLeast(0)
+            DrawerEdge.RIGHT -> (screenW - w - handleInsetPx).coerceAtLeast(0) to ((screenH - h) / 2).coerceAtLeast(0)
+            DrawerEdge.TOP -> ((screenW - w) / 2).coerceAtLeast(0) to handleInsetPx
+            DrawerEdge.BOTTOM -> ((screenW - w) / 2).coerceAtLeast(0) to (screenH - h - handleInsetPx).coerceAtLeast(0)
         }
+    }
 
     private fun dragDeltaTowardCenter(ev: MotionEvent): Float = when (drawerEdge) {
         DrawerEdge.LEFT -> ev.rawX - dragStartX
@@ -932,11 +927,9 @@ class LauncherDotOverlay(
                         // 持久化位置，会话重建后悬浮球回到这里（蓝/黄共享）。
                         LsfgPreferences(ctx).setFloatingDotPos(iconX, iconY)
                     } else {
-                        // Tap — open the panel, waiting for the WM window
-                        // expansion to land so the animation never runs inside
-                        // the collapsed (icon-sized) window and stays clipped.
+                        // Tap — open the panel.
                         if (!expanded) {
-                            openPanelAnimated()
+                            animateTo(1f)
                         }
                     }
                     iconDragMoved = false
