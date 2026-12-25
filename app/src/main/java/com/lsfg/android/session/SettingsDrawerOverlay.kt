@@ -97,6 +97,13 @@ class SettingsDrawerOverlay(
     private var dotLp: WindowManager.LayoutParams? = null
     private var dotTouchBlocked: Boolean = false
 
+    // DRAWER 模式：边缘把手也用独立固定尺寸窗口（同悬浮球思路），距屏幕边缘内缩
+    // 避开 OEM 手势/裁边区；面板窗口恒全屏并通过 NOT_TOUCHABLE 切换穿透，永不 resize。
+    private var handleRoot: FrameLayout? = null
+    private var handleLp: WindowManager.LayoutParams? = null
+    private var handleTouchBlocked: Boolean = false
+    private var handleInsetPx: Int = 0
+
     private var bypassListener: BypassToggleListener? = null
     private var stopListener: StopOverlayListener? = null
     private var fpsCounterListener: FpsCounterListener? = null
@@ -115,7 +122,6 @@ class SettingsDrawerOverlay(
     private var settleAnimator: ValueAnimator? = null
     private var handlePulseAnimator: ValueAnimator? = null
 
-    private var edgeStripWidthPx = 0
     private var handleWidthPx = 0
     private var handleHeightPx = 0
     private var panelWidthPx = 0
@@ -176,6 +182,23 @@ class SettingsDrawerOverlay(
             .onFailure { Log.w(TAG, "setDotTouchBlocked updateViewLayout failed", it) }
     }
 
+    /** DRAWER 把手窗口的可触摸性：展开时穿透到全屏 scrim，收起时恢复可拖动。 */
+    private fun setHandleTouchBlocked(blocked: Boolean) {
+        if (entryMode != OverlayMode.DRAWER) return
+        if (handleTouchBlocked == blocked) return
+        val hRoot = handleRoot ?: return
+        val lp = handleLp ?: return
+        val wm = hostWindowManager ?: return
+        handleTouchBlocked = blocked
+        if (blocked) {
+            lp.flags = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        } else {
+            lp.flags = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        }
+        runCatching { wm.updateViewLayout(hRoot, lp) }
+            .onFailure { Log.w(TAG, "setHandleTouchBlocked updateViewLayout failed", it) }
+    }
+
     /**
      * 移除一个 overlay 窗口，失败时在主 looper 上重试（10×200ms）。全屏 scrim 窗口
      * 若 removeView 失败会变成吞掉全屏触摸的僵尸窗口，必须重试到真正移除。捕获局部
@@ -226,7 +249,7 @@ class SettingsDrawerOverlay(
     fun isExpanded(): Boolean = expanded
 
     fun show() {
-        if (root != null || dotRoot != null) return
+        if (root != null || dotRoot != null || handleRoot != null) return
 
         // Match OverlayManager's host choice — they MUST live in the same
         // layer family or the drawer disappears behind the capture overlay.
@@ -241,9 +264,9 @@ class SettingsDrawerOverlay(
         val (initW, initH) = realScreenSize()
         screenW = initW
         screenH = initH
-        edgeStripWidthPx = dp(16)
         handleWidthPx = dp(5)
         handleHeightPx = dp(68)
+        handleInsetPx = dp(8)
         iconSizePx = dp(48)
         panelWidthPx = minOf(dp(340), (screenW * 0.85f).toInt())
         panelHeightPx = minOf(dp(340), (screenH * 0.85f).toInt())
@@ -272,29 +295,24 @@ class SettingsDrawerOverlay(
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
 
         // 面板窗口恒为全屏、永不 resize（scrim/panel 靠 View alpha/translation 进出）。
-        // ICON 模式：收起态内容全 GONE 且 NOT_TOUCHABLE，触摸穿透给游戏；展开时清 flag。
-        // DRAWER 模式：仍需从边缘窄条 resize 到全屏，保持原有 collapsed 语义。
-        val isIcon = entryMode == OverlayMode.ICON_BUTTON
-        val panelFlags = if (isIcon) {
-            flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        } else {
-            flags
-        }
+        // 两种模式收起态都加 NOT_TOUCHABLE 让触摸穿透给游戏，展开时只清 flag；
+        // 入口把手在各自的独立固定尺寸窗口里（悬浮球 / 边缘把手）。
         val lp = WindowManager.LayoutParams(
-            if (isIcon) WindowManager.LayoutParams.MATCH_PARENT else collapsedWindowWidth(),
-            if (isIcon) WindowManager.LayoutParams.MATCH_PARENT else collapsedWindowHeight(),
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
             layoutType,
-            panelFlags,
+            flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = if (isIcon) Gravity.TOP or Gravity.START else collapsedWindowGravity()
+            gravity = Gravity.TOP or Gravity.START
             x = 0
             y = 0
             layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
         params = lp
-        if (isIcon) dotTouchBlocked = false
+        dotTouchBlocked = false
+        handleTouchBlocked = false
 
         val rootLayout = FrameLayout(ctx)
         root = rootLayout
@@ -325,23 +343,47 @@ class SettingsDrawerOverlay(
             panelLayoutParams(),
         )
 
+        // 先加面板窗口，后加入口窗口 → 入口在本应用两窗口最上层。
+        runCatching { wm.addView(rootLayout, lp) }
+            .onFailure { Log.w(TAG, "panel addView failed", it) }
+
         if (entryMode == OverlayMode.DRAWER) {
+            // DRAWER 把手独立窗口：尺寸恒定，内缩避开 OEM 边缘手势/裁边区。
             val handle = HandleView(ctx).apply {
                 isClickable = false
                 isFocusable = false
             }
             handleView = handle
-            rootLayout.addView(
-                handle,
-                handleLayoutParams(),
-            )
-            attachEdgeSwipeBehavior(rootLayout)
+            val handleLayout = FrameLayout(ctx).apply {
+                addView(
+                    handle,
+                    FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                    ),
+                )
+            }
+            handleRoot = handleLayout
+            val (hx, hy) = handleWindowPosition()
+            val hlp = WindowManager.LayoutParams(
+                handleWindowWidth(),
+                handleWindowHeight(),
+                layoutType,
+                flags, // 收起态可触摸；展开时由 setHandleTouchBlocked 加 NOT_TOUCHABLE
+                PixelFormat.TRANSLUCENT,
+            ).apply {
+                gravity = Gravity.TOP or Gravity.START
+                x = hx
+                y = hy
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+            handleLp = hlp
+            attachEdgeSwipeBehavior(handle)
+            runCatching { wm.addView(handleLayout, hlp) }
+                .onFailure { Log.w(TAG, "handle addView failed", it) }
             startHandlePulse()
         }
-
-        // 先加面板窗口，后加球窗口 → 球在本应用两窗口最上层。
-        runCatching { wm.addView(rootLayout, lp) }
-            .onFailure { Log.w(TAG, "panel addView failed", it) }
 
         if (entryMode == OverlayMode.ICON_BUTTON) {
             // ICON：悬浮球独立窗口，坐标固定在 (iconX, iconY)，尺寸/坐标永不参与
@@ -398,24 +440,38 @@ class SettingsDrawerOverlay(
                 }
             }
         }
+        handleRoot?.let { h ->
+            if (h.isAttachedToWindow) {
+                (h.layoutParams as? WindowManager.LayoutParams)?.let { lp ->
+                    runCatching {
+                        wm.removeView(h)
+                        wm.addView(h, lp)
+                    }.onFailure { Log.w(TAG, "handle bringToFront failed", it) }
+                }
+            }
+        }
         LsfgLog.i(TAG, "drawer bringToFront")
     }
 
     fun hide() {
-        if (root == null && dotRoot == null) return
+        if (root == null && dotRoot == null && handleRoot == null) return
         LsfgLog.i(TAG, "drawer hide")
         settleAnimator?.cancel()
         settleAnimator = null
         handlePulseAnimator?.cancel()
         handlePulseAnimator = null
-        // 先处理面板（全屏 scrim 窗口风险最高），再处理球窗口。helper 捕获局部
+        // 先处理面板（全屏 scrim 窗口风险最高），再处理入口窗口。helper 捕获局部
         // 引用，下面把字段置 null 不影响重试。
         root?.let { removeWindowWithRetry(it) }
         dotRoot?.let { removeWindowWithRetry(it) }
+        handleRoot?.let { removeWindowWithRetry(it) }
         root = null
         dotRoot = null
         dotLp = null
         dotTouchBlocked = false
+        handleRoot = null
+        handleLp = null
+        handleTouchBlocked = false
         handleView = null
         iconButton = null
         scrim = null
@@ -692,10 +748,8 @@ class SettingsDrawerOverlay(
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     markUiTouch()
-                    // A bare touch on the strip is not enough to expand the window — we wait
-                    // until ACTION_MOVE crosses the slop threshold. Keeping the window at
-                    // `edgeStripWidthPx` while only a tap is in flight avoids forcing the
-                    // compositor to blend a full-screen overlay on top of the running game.
+                    // A bare touch on the handle is not enough to open the panel — we wait
+                    // until ACTION_MOVE crosses the slop threshold (or a tap on UP).
                     dragStartX = ev.rawX
                     dragStartY = ev.rawY
                     dragStartProgress = progress
@@ -708,12 +762,11 @@ class SettingsDrawerOverlay(
                     if (!dragActive && kotlin.math.abs(deltaPx) > slop) {
                         dragActive = true
                         settleAnimator?.cancel()
-                        // Only now that the user is really dragging do we expand the window
-                        // so the panel can be laid out across the screen.
-                        if (!expanded) expandWindow()
                     }
                     if (dragActive) {
                         val delta = deltaPx / panelTravelPx().toFloat()
+                        // 面板窗口恒全屏：setProgress 只清 NOT_TOUCHABLE 并平移 View，
+                        // 不再有任何 updateViewLayout resize。
                         setProgress((dragStartProgress + delta).coerceIn(0f, 1f))
                     }
                     true
@@ -722,10 +775,9 @@ class SettingsDrawerOverlay(
                     if (dragActive) {
                         val target = if (progress > 0.45f) 1f else 0f
                         animateTo(target)
-                    } else if (!expanded && progress == 0f) {
-                        // Touch without drag on the collapsed strip — keep window narrow,
-                        // no state change.
-                        collapseWindowIfNeeded()
+                    } else if (ev.actionMasked == MotionEvent.ACTION_UP && !expanded && progress == 0f) {
+                        // Tap on the handle opens the panel, matching the floating dot.
+                        animateTo(1f)
                     }
                     dragActive = false
                     true
@@ -747,6 +799,7 @@ class SettingsDrawerOverlay(
         // 必须靠 flag 才能让该区域点击穿透到 scrim）；收起时恢复可触摸。去重由
         // setDotTouchBlocked 内部完成，逐帧调用无额外 Binder 开销。
         setDotTouchBlocked(p > 0f)
+        setHandleTouchBlocked(p > 0f)
         applyPanelProgress(panelView, p)
         val scrimView = scrim
         if (scrimView != null) {
@@ -781,36 +834,6 @@ class SettingsDrawerOverlay(
         return dm.widthPixels to dm.heightPixels
     }
 
-    /**
-     * expandWindow() 的 resize 是异步 binder 调用。若立刻开滑动动画，面板可能在旧
-     * 的小窗口内渲染并被永久裁剪（"抽屉显示一半" bug）。这里轮询 root 实际布局尺寸，
-     * 等窗口接近全屏后再动画，220ms 兜底。
-     */
-    private fun waitForPanelWindowThenAnimate(target: Float) {
-        val r = root
-        if (r == null || !r.isAttachedToWindow) {
-            animateTo(target)
-            return
-        }
-        val minW = (screenW * 0.85f).toInt()
-        val minH = (screenH * 0.85f).toInt()
-        var waited = 0L
-        fun poll() {
-            if (r.width >= minW && r.height >= minH || waited >= 220L) {
-                LsfgLog.i(
-                    TAG,
-                    "panel animate start (full=" + (r.width >= minW && r.height >= minH) +
-                        ", waitMs=" + waited + ")",
-                )
-                animateTo(target)
-            } else {
-                waited += 16L
-                r.postDelayed({ poll() }, 16L)
-            }
-        }
-        poll()
-    }
-
     private fun animateTo(target: Float) {
         settleAnimator?.cancel()
         val from = progress
@@ -827,8 +850,7 @@ class SettingsDrawerOverlay(
         }
         settleAnimator = anim
         anim.start()
-        // Cleanup after close: shrink the window back to the edge strip so touches on the
-        // game area pass through again.
+        // Cleanup after close: restore NOT_TOUCHABLE so game touches pass through again.
         if (target == 0f) {
             anim.doOnEnd {
                 if (progress == 0f) collapseWindowIfNeeded()
@@ -836,57 +858,34 @@ class SettingsDrawerOverlay(
         }
     }
 
+    /** 面板窗口恒全屏，展开只清 NOT_TOUCHABLE；尺寸/坐标从不变。 */
     private fun expandWindow() {
         val wm = hostWindowManager ?: return
         val r = root ?: return
         if (!r.isAttachedToWindow) return
         val lp = params ?: return
-
-        if (entryMode == OverlayMode.ICON_BUTTON) {
-            // 面板窗口恒全屏，展开只清 NOT_TOUCHABLE 让 scrim/panel 可点击；
-            // 尺寸/坐标从不变，也绝不碰球窗口。early-return 必须含 flag 判断，
-            // 否则 setProgress 逐帧调用会在 flag 尚未同步时提前返回。
-            val cleared = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
-            if (lp.width == WindowManager.LayoutParams.MATCH_PARENT &&
-                lp.height == WindowManager.LayoutParams.MATCH_PARENT &&
-                lp.flags == cleared) return
-            lp.width = WindowManager.LayoutParams.MATCH_PARENT
-            lp.height = WindowManager.LayoutParams.MATCH_PARENT
-            lp.flags = cleared
-        } else {
-            if (lp.width == WindowManager.LayoutParams.MATCH_PARENT &&
-                lp.height == WindowManager.LayoutParams.MATCH_PARENT) return
-            lp.width = WindowManager.LayoutParams.MATCH_PARENT
-            lp.height = WindowManager.LayoutParams.MATCH_PARENT
-        }
+        val cleared = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        if (lp.width == WindowManager.LayoutParams.MATCH_PARENT &&
+            lp.height == WindowManager.LayoutParams.MATCH_PARENT &&
+            lp.flags == cleared) return
+        lp.width = WindowManager.LayoutParams.MATCH_PARENT
+        lp.height = WindowManager.LayoutParams.MATCH_PARENT
+        lp.flags = cleared
         runCatching { wm.updateViewLayout(r, lp) }
             .onFailure { Log.w(TAG, "expandWindow failed", it) }
     }
 
+    /** 面板窗口不 resize，收起只加 NOT_TOUCHABLE 并隐藏 scrim/panel 内容。 */
     private fun collapseWindowIfNeeded() {
         val wm = hostWindowManager ?: return
         val r = root ?: return
         if (!r.isAttachedToWindow) return
         val lp = params ?: return
-
-        if (entryMode == OverlayMode.ICON_BUTTON) {
-            // ICON：面板窗口尺寸/坐标恒全屏不动，收起只加 NOT_TOUCHABLE 让触摸
-            // 穿透给游戏，并隐藏 scrim/panel 内容。球窗口完全不参与。
-            val blocked = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-            scrim?.visibility = View.GONE
-            panelContainer?.visibility = View.GONE
-            if (lp.flags == blocked) return
-            lp.flags = blocked
-        } else {
-            val collapsedW = collapsedWindowWidth()
-            val collapsedH = collapsedWindowHeight()
-            val needsResize = lp.width != collapsedW || lp.height != collapsedH
-            if (!needsResize) return
-            lp.width = collapsedW
-            lp.height = collapsedH
-            scrim?.visibility = View.GONE
-            panelContainer?.visibility = View.GONE
-        }
+        val blocked = lp.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        scrim?.visibility = View.GONE
+        panelContainer?.visibility = View.GONE
+        if (lp.flags == blocked) return
+        lp.flags = blocked
         runCatching { wm.updateViewLayout(r, lp) }
             .onFailure { Log.w(TAG, "collapseWindowIfNeeded failed", it) }
     }
@@ -905,7 +904,7 @@ class SettingsDrawerOverlay(
      * updateViewLayout calls from a binder thread on some OEMs.
      */
     fun onDisplayConfigurationChanged() {
-        val host = root ?: dotRoot ?: return
+        val host = root ?: dotRoot ?: handleRoot ?: return
         host.post {
             relayoutForCurrentDisplay()
         }
@@ -946,12 +945,7 @@ class SettingsDrawerOverlay(
             pv.layoutParams = panelLayoutParams()
             applyPanelProgress(pv, progress)
         }
-        // Same for the drawer handle pill — its preferred size depends on
-        // whether the active edge is vertical or horizontal.
-        handleView?.layoutParams = handleLayoutParams()
-
-        // ICON：面板窗口恒全屏，尺寸/坐标从不变，这里只需把球窗口坐标 clamp 后写回。
-        // DRAWER：保留原 collapsed/expanded 语义（边缘窄条 resize 到全屏）。
+        // 面板窗口恒全屏，只更新入口独立窗口的尺寸/坐标。
         if (entryMode == OverlayMode.ICON_BUTTON) {
             val dLp = dotLp
             val dRoot = dotRoot
@@ -963,21 +957,31 @@ class SettingsDrawerOverlay(
                 runCatching { wm.updateViewLayout(dRoot, dLp) }
                     .onFailure { Log.w(TAG, "dot relayout updateViewLayout failed", it) }
             }
-        } else if (lp.width != WindowManager.LayoutParams.MATCH_PARENT ||
-            lp.height != WindowManager.LayoutParams.MATCH_PARENT) {
-            lp.width = collapsedWindowWidth()
-            lp.height = collapsedWindowHeight()
-            lp.gravity = collapsedWindowGravity()
-            lp.x = 0
-            lp.y = 0
+        } else {
+            val hLp = handleLp
+            val hRoot = handleRoot
+            if (hLp != null && hRoot != null && hRoot.isAttachedToWindow) {
+                hLp.width = handleWindowWidth()
+                hLp.height = handleWindowHeight()
+                val (hx, hy) = handleWindowPosition()
+                hLp.x = hx
+                hLp.y = hy
+                runCatching { wm.updateViewLayout(hRoot, hLp) }
+                    .onFailure { Log.w(TAG, "handle relayout updateViewLayout failed", it) }
+            }
         }
+        lp.width = WindowManager.LayoutParams.MATCH_PARENT
+        lp.height = WindowManager.LayoutParams.MATCH_PARENT
+        lp.gravity = Gravity.TOP or Gravity.START
+        lp.x = 0
+        lp.y = 0
         runCatching { wm.updateViewLayout(r, lp) }
             .onFailure { Log.w(TAG, "relayoutForCurrentDisplay updateViewLayout failed", it) }
         // 上面的 relayout 已取消 settleAnimator：若抽屉当时处于打开中，progress 会
         // 冻结在中间值（面板被平移一半卡住）。重新展开并收敛到全开。
         if (progress > 0f) {
             expandWindow()
-            waitForPanelWindowThenAnimate(1f)
+            animateTo(1f)
         }
         Log.i(TAG, "Drawer relayout for ${newW}x${newH}")
     }
@@ -2006,28 +2010,6 @@ class SettingsDrawerOverlay(
     private fun isVerticalEdge(): Boolean =
         drawerEdge == DrawerEdge.LEFT || drawerEdge == DrawerEdge.RIGHT
 
-    private fun collapsedWindowWidth(): Int = when (entryMode) {
-        OverlayMode.ICON_BUTTON -> iconSizePx
-        OverlayMode.DRAWER ->
-            if (isVerticalEdge()) edgeStripWidthPx else WindowManager.LayoutParams.MATCH_PARENT
-    }
-
-    private fun collapsedWindowHeight(): Int = when (entryMode) {
-        OverlayMode.ICON_BUTTON -> iconSizePx
-        OverlayMode.DRAWER ->
-            if (isVerticalEdge()) WindowManager.LayoutParams.MATCH_PARENT else edgeStripWidthPx
-    }
-
-    private fun collapsedWindowGravity(): Int = when (entryMode) {
-        OverlayMode.ICON_BUTTON -> Gravity.TOP or Gravity.START
-        OverlayMode.DRAWER -> when (drawerEdge) {
-            DrawerEdge.LEFT -> Gravity.TOP or Gravity.START
-            DrawerEdge.RIGHT -> Gravity.TOP or Gravity.END
-            DrawerEdge.TOP -> Gravity.TOP or Gravity.START
-            DrawerEdge.BOTTOM -> Gravity.BOTTOM or Gravity.START
-        }
-    }
-
     private fun panelTravelPx(): Int =
         if (isVerticalEdge()) panelWidthPx.coerceAtLeast(1) else panelHeightPx.coerceAtLeast(1)
 
@@ -2046,22 +2028,24 @@ class SettingsDrawerOverlay(
             )
         }
 
-    private fun handleLayoutParams(): FrameLayout.LayoutParams =
-        if (isVerticalEdge()) {
-            FrameLayout.LayoutParams(
-                handleWidthPx + dp(8),
-                handleHeightPx,
-                Gravity.CENTER_VERTICAL or
-                    (if (drawerEdge == DrawerEdge.LEFT) Gravity.START else Gravity.END),
-            )
-        } else {
-            FrameLayout.LayoutParams(
-                handleHeightPx,
-                handleWidthPx + dp(8),
-                Gravity.CENTER_HORIZONTAL or
-                    (if (drawerEdge == DrawerEdge.TOP) Gravity.TOP else Gravity.BOTTOM),
-            )
+    /** 边缘把手独立窗口尺寸（恒定，与悬浮球一样不参与面板展开/收起）。 */
+    private fun handleWindowWidth(): Int =
+        if (isVerticalEdge()) handleWidthPx + dp(8) else handleHeightPx
+
+    private fun handleWindowHeight(): Int =
+        if (isVerticalEdge()) handleHeightPx else handleWidthPx + dp(8)
+
+    /** 距屏幕边缘内缩 handleInsetPx，避开 OEM 手势区/裁边区。 */
+    private fun handleWindowPosition(): Pair<Int, Int> {
+        val w = handleWindowWidth()
+        val h = handleWindowHeight()
+        return when (drawerEdge) {
+            DrawerEdge.LEFT -> handleInsetPx to ((screenH - h) / 2).coerceAtLeast(0)
+            DrawerEdge.RIGHT -> (screenW - w - handleInsetPx).coerceAtLeast(0) to ((screenH - h) / 2).coerceAtLeast(0)
+            DrawerEdge.TOP -> ((screenW - w) / 2).coerceAtLeast(0) to handleInsetPx
+            DrawerEdge.BOTTOM -> ((screenW - w) / 2).coerceAtLeast(0) to (screenH - h - handleInsetPx).coerceAtLeast(0)
         }
+    }
 
     // --- Icon button entry mode --------------------------------------------------------
 
@@ -2180,8 +2164,7 @@ class SettingsDrawerOverlay(
                         // Tap — open the panel.
                         if (!expanded) {
                             LsfgLog.i(TAG, "entry tapped - expanding panel")
-                            expandWindow()
-                            waitForPanelWindowThenAnimate(1f)
+                            animateTo(1f)
                         }
                     }
                     iconDragMoved = false
