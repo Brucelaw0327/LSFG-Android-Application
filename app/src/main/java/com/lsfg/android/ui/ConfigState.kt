@@ -27,7 +27,7 @@ private val shared: MutableStateFlow<LsfgConfig> = MutableStateFlow(
         shadersReady = false,
         lsfgEnabled = true,
         multiplier = 2,
-        flowScale = 0.6f,
+        flowScale = 0.45f,
         framegenFp16 = false,
         targetPackage = null,
         captureSource = CaptureSource.MEDIA_PROJECTION,
@@ -63,7 +63,7 @@ private val shared: MutableStateFlow<LsfgConfig> = MutableStateFlow(
         trustedOverlay = false,
         pauseOnTouch = false,
         fpsGuardEnabled = true,
-        fpsGuardThreshold = 62,
+        fpsGuardThreshold = 66,
     )
 )
 

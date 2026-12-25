@@ -666,7 +666,7 @@ class LsfgForegroundService : Service() {
             LsfgLog.i(TAG, "fps guard disabled by user pref")
             return
         }
-        val threshold = (guardPrefs?.fpsGuardThreshold ?: 62).coerceIn(30, 240)
+        val threshold = (guardPrefs?.fpsGuardThreshold ?: 66).coerceIn(30, 240)
         fpsGuardCancelled = false
         val h = mainHandler
         LsfgLog.i(TAG, "fps guard armed (threshold=%d fps, warm-up 2s)".format(threshold))

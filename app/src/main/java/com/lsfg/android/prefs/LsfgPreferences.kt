@@ -204,7 +204,7 @@ class LsfgPreferences(ctx: Context) {
         shadersReady = prefs.getBoolean(KEY_SHADERS_READY, false),
         lsfgEnabled = prefs.getBoolean(KEY_LSFG_ENABLED, true),
         multiplier = prefs.getInt(KEY_MULTIPLIER, 2).coerceIn(2, 8),
-        flowScale = prefs.getFloat(KEY_FLOW_SCALE, 0.6f).coerceIn(0.25f, 1.0f),
+        flowScale = prefs.getFloat(KEY_FLOW_SCALE, 0.45f).coerceIn(0.25f, 1.0f),
         framegenFp16 = prefs.getBoolean(KEY_FRAMEGEN_FP16, false),
         targetPackage = prefs.getString(KEY_TARGET, null),
         captureSource = CaptureSource.fromPref(prefs.getString(KEY_CAPTURE_SOURCE, null)),
@@ -240,7 +240,7 @@ class LsfgPreferences(ctx: Context) {
         trustedOverlay = prefs.getBoolean(KEY_TRUSTED_OVERLAY, false),
         pauseOnTouch = prefs.getBoolean(KEY_PAUSE_ON_TOUCH, true),
         fpsGuardEnabled = prefs.getBoolean(KEY_FPS_GUARD, true),
-        fpsGuardThreshold = prefs.getInt(KEY_FPS_GUARD_THRESHOLD, 62),
+        fpsGuardThreshold = prefs.getInt(KEY_FPS_GUARD_THRESHOLD, 66),
     )
 
     fun getAutoEnabledApps(): Set<String> =

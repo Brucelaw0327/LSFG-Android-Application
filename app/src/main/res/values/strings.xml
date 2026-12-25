@@ -68,7 +68,7 @@
     <string name="capture_mode_desc">MediaProjection captures through Android screen sharing. Shizuku and Root capture use a privileged UID-filtered target capture path, useful on devices whose MediaProjection includes overlays.</string>
     <string name="pause_on_touch_title">Pause frame gen while touching</string>
     <string name="fps_guard_title">Auto-stop when source fps exceeds threshold</string>
-    <string name="fps_guard_desc">After frame generation starts, the target app\'s source frame rate is measured for a few seconds; if it stays above the threshold the session stops automatically (default 62 fps — blocks 90/120 high-refresh content, leaves 30/60 untouched). Shizuku/Root capture only (UID-filtered, measures the app itself); skipped under MediaProjection, where the overlay itself would pollute the measurement.</string>
+    <string name="fps_guard_desc">After frame generation starts, the target app\'s source frame rate is measured for a few seconds; if it stays above the threshold the session stops automatically (default 66 fps — blocks 90/120 high-refresh content, leaves 30/60 untouched). Shizuku/Root capture only (UID-filtered, measures the app itself); skipped under MediaProjection, where the overlay itself would pollute the measurement.</string>
     <string name="output_stalled_toast">Overlay output stalled — frame generation ended</string>
     <string name="fps_guard_toast">Source ~%1$d fps exceeds the threshold — frame generation stopped automatically</string>
     <string name="fps_guard_threshold_label">Threshold (fps — stop when source is higher)</string>
