@@ -79,6 +79,7 @@ class OverlayManager(private val ctx: Context) {
     private var surfaceLostListener: (() -> Unit)? = null
     private var requestedRefreshRateHz: Float = 0f
     @Volatile private var liveRefreshRateHz: Float = 0f
+    private var supportedRefreshRates: FloatArray = floatArrayOf()
     private var overlayWidth: Int = 0
     private var overlayHeight: Int = 0
 
@@ -136,6 +137,10 @@ class OverlayManager(private val ctx: Context) {
         wm.defaultDisplay.getRealMetrics(metrics)
         @Suppress("DEPRECATION")
         requestedRefreshRateHz = wm.defaultDisplay.refreshRate
+        supportedRefreshRates = wm.defaultDisplay.supportedModes
+            .map { it.refreshRate }
+            .distinct()
+            .toFloatArray()
         liveRefreshRateHz = requestedRefreshRateHz
         // Let the native pacer align its sleeps to the display's current vsync.
         // Without it two consecutive unlockAndPost calls (gen + real, or two
@@ -551,6 +556,21 @@ class OverlayManager(private val ctx: Context) {
         runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
     }
 
+    /** Snap a cadence measurement to the nearest supported display mode (±3%). */
+    private fun snapRefreshRate(hz: Float): Float {
+        var best = hz
+        var bestErr = Float.MAX_VALUE
+        for (candidate in supportedRefreshRates) {
+            if (candidate <= 0f) continue
+            val err = kotlin.math.abs(hz - candidate) / candidate
+            if (err < bestErr) {
+                bestErr = err
+                best = candidate
+            }
+        }
+        return if (bestErr <= 0.03f) best else hz
+    }
+
     private fun pushVsyncPeriod(periodNs: Long) {
         val prefs = LsfgPreferences(ctx).load()
         if (!prefs.vsyncAlignmentEnabled || prefs.vsyncRefreshOverride != VsyncRefreshOverride.AUTO) {
@@ -580,15 +600,20 @@ class OverlayManager(private val ctx: Context) {
                         if (vsyncDeltas.size == 8) {
                             val sorted = vsyncDeltas.sorted()
                             val median = sorted[sorted.size / 2]
-                            liveRefreshRateHz = (1e9 / median).toFloat()
+                            // Choreographer frame timestamps jitter by ~1-2%;
+                            // snap to the display's real mode before using either
+                            // for the HUD or the native pacer.
+                            val hz = snapRefreshRate((1e9 / median).toFloat())
+                            liveRefreshRateHz = hz
+                            val periodNs = (1_000_000_000.0 / hz).toLong()
                             val prev = reportedVsyncPeriodNs
                             // 5% deadband avoids flapping on frame jitter.
-                            if (prev <= 0L || kotlin.math.abs(median - prev) * 20 >= prev) {
-                                reportedVsyncPeriodNs = median
-                                pushVsyncPeriod(median)
+                            if (prev <= 0L || kotlin.math.abs(periodNs - prev) * 20 >= prev) {
+                                reportedVsyncPeriodNs = periodNs
+                                pushVsyncPeriod(periodNs)
                                 Log.i(
                                     TAG,
-                                    "active vsync period ${median}ns (${"%.1f".format(1e9 / median)}Hz)",
+                                    "active vsync period ${periodNs}ns (${"%.1f".format(hz)}Hz)",
                                 )
                             }
                         }
