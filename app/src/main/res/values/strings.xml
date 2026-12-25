@@ -226,7 +226,7 @@
     <string name="home_tagline">Frame generation via Vulkan</string>
     <string name="home_ready_shizuku">Ready for Shizuku capture. Frames are captured straight from the target UID and the LSFG overlay is never fed back into itself.</string>
     <string name="home_ready_root">Ready for root capture. Frames are captured from the target UID with root privileges — no screen-recording dialog.</string>
-    <string name="home_ready_mp">Ready. When Android asks what to share, pick the target app — not the entire screen.</string>
+    <string name="home_ready_mp">Ready. When Android asks what to share, pick the target app — not the entire screen. The privileged foreground watcher is unavailable under MediaProjection; refreshing the current app in the launcher overlay requires the accessibility service.</string>
     <string name="home_not_ready">Complete steps 1 and 2 below to start a session.</string>
     <string name="home_pacing_title">Pacing preset</string>
     <string name="home_pacing_current">Current preset: %1$s</string>

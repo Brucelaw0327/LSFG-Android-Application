@@ -226,7 +226,7 @@
     <string name="home_tagline">通过 Vulkan 实现帧生成</string>
     <string name="home_ready_shizuku">已就绪，可开始 Shizuku 捕获模式。帧从目标 UID 直接捕获，LSFG 悬浮层不会被反馈进自身。</string>
     <string name="home_ready_root">已就绪，可开始 root 捕获模式。以 root 权限从目标 UID 捕获帧——不会弹出录屏对话框。</string>
-    <string name="home_ready_mp">已就绪。当 Android 询问共享内容时，请选择目标应用，而不是整个屏幕。</string>
+    <string name="home_ready_mp">已就绪。当 Android 询问共享内容时，请选择目标应用，而不是整个屏幕。MediaProjection 模式下不使用特权前台探测，自动悬浮层的「刷新当前应用」需要开启无障碍服务。</string>
     <string name="home_not_ready">完成下方第 1、2 步即可开启会话。</string>
     <string name="home_pacing_title">节奏预设</string>
     <string name="home_pacing_current">当前预设：%1$s</string>
