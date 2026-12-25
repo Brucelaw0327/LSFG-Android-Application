@@ -1165,7 +1165,7 @@ class SettingsDrawerOverlay(
 
         var currentPreset = initial.pacingPreset
 
-        // Pushes the current tunables + target fps cap + queue depth down to
+        // Pushes the current tunables + queue depth down to
         // the native render loop without re-creating the context.
         fun pushPacing() {
             val cfg = prefs.load()
@@ -1175,7 +1175,6 @@ class SettingsDrawerOverlay(
             )
             runCatching {
                 NativeBridge.setPacingParams(
-                    cfg.targetFpsCap,
                     p.emaAlpha,
                     p.outlierRatio,
                     p.vsyncSlackMs,
@@ -1336,46 +1335,6 @@ class SettingsDrawerOverlay(
         parent.addView(refreshRow)
         paintRefreshChips(initial.vsyncRefreshOverride)
 
-        // Target FPS cap. Snap values: 0 = unlimited, then 30/45/60/90/120/144.
-        val fpsCapSteps = listOf(0, 30, 45, 60, 90, 120, 144)
-        val fpsCapValue = TextView(ctx).apply {
-            setTextColor(COLOR_PRIMARY)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            typeface = android.graphics.Typeface.create(typeface, android.graphics.Typeface.BOLD)
-            text = if (initial.targetFpsCap <= 0) ctx.getString(R.string.drawer_unlimited) else "${initial.targetFpsCap} fps"
-        }
-        parent.addView(sliderRow(ctx.getString(R.string.drawer_label_fps_cap), fpsCapValue))
-        parent.addView(SeekBar(ctx).apply {
-            max = fpsCapSteps.size - 1
-            progress = fpsCapSteps.indexOf(initial.targetFpsCap).coerceAtLeast(0)
-            progressDrawable = buildSeekTrack()
-            thumb = buildSeekThumb()
-            splitTrack = false
-            var dragging = false
-            var pendingFpsCap = initial.targetFpsCap
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, p: Int, fromUser: Boolean) {
-                    val v = fpsCapSteps[p.coerceIn(0, fpsCapSteps.size - 1)]
-                    fpsCapValue.text = if (v <= 0) ctx.getString(R.string.drawer_unlimited) else "${v} fps"
-                    if (fromUser) {
-                        pendingFpsCap = v
-                        // pushPacing() is in-process and cheap — keep it live so the
-                        // pacing loop reflects the slider during drag. Defer the
-                        // SharedPreferences write to onStopTrackingTouch.
-                        if (!dragging) {
-                            prefs.setTargetFpsCap(v)
-                        }
-                        pushPacing()
-                    }
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) { dragging = true }
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {
-                    dragging = false
-                    prefs.setTargetFpsCap(pendingFpsCap)
-                }
-            })
-        })
-
         // ---- Advanced collapsible ----------------------------------------------------
         val advanced = collapsibleSection(parent, ctx.getString(R.string.drawer_section_advanced), initiallyExpanded = false)
         advanced.addView(TextView(ctx).apply {
@@ -1484,7 +1443,6 @@ class SettingsDrawerOverlay(
                 cornerRadius = dp(10).toFloat()
             }
             setOnClickListener {
-                prefs.setTargetFpsCap(PacingDefaults.TARGET_FPS_CAP)
                 // applyPreset handles prefs + slider refresh + paint + pushPacing.
                 applyPreset(PacingPreset.BALANCED)
             }

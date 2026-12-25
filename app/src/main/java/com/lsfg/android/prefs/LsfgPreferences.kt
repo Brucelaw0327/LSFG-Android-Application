@@ -49,7 +49,6 @@ data class LsfgConfig(
     val pacingPreset: PacingPreset,
     val vsyncAlignmentEnabled: Boolean,
     val vsyncRefreshOverride: VsyncRefreshOverride,
-    val targetFpsCap: Int,
     val emaAlpha: Float,
     val outlierRatio: Float,
     val vsyncSlackMs: Float,
@@ -205,7 +204,6 @@ object PacingDefaults {
     const val OUTLIER_RATIO: Float = 4.0f
     const val VSYNC_SLACK_MS: Float = 2.0f
     const val QUEUE_DEPTH: Int = 4
-    const val TARGET_FPS_CAP: Int = 0
     const val VSYNC_ALIGNMENT: Boolean = true
 
     data class Params(val emaAlpha: Float, val outlierRatio: Float, val vsyncSlackMs: Float, val queueDepth: Int)
@@ -261,7 +259,6 @@ class LsfgPreferences(ctx: Context) {
         pacingPreset = PacingPreset.fromPref(prefs.getString(KEY_PACING_PRESET, null)),
         vsyncAlignmentEnabled = prefs.getBoolean(KEY_VSYNC_ALIGN, PacingDefaults.VSYNC_ALIGNMENT),
         vsyncRefreshOverride = VsyncRefreshOverride.fromPref(prefs.getString(KEY_VSYNC_OVERRIDE, null)),
-        targetFpsCap = prefs.getInt(KEY_TARGET_FPS_CAP, PacingDefaults.TARGET_FPS_CAP).coerceIn(0, 240),
         emaAlpha = prefs.getFloat(KEY_EMA_ALPHA, PacingDefaults.EMA_ALPHA).coerceIn(0.05f, 0.5f),
         outlierRatio = prefs.getFloat(KEY_OUTLIER_RATIO, PacingDefaults.OUTLIER_RATIO).coerceIn(2.0f, 8.0f),
         vsyncSlackMs = prefs.getFloat(KEY_VSYNC_SLACK_MS, PacingDefaults.VSYNC_SLACK_MS).coerceIn(1.0f, 5.0f),
@@ -369,7 +366,6 @@ class LsfgPreferences(ctx: Context) {
     fun setVsyncRefreshOverride(value: VsyncRefreshOverride) = prefs.edit()
         .putString(KEY_VSYNC_OVERRIDE, value.prefValue)
         .apply()
-    fun setTargetFpsCap(value: Int) = prefs.edit().putInt(KEY_TARGET_FPS_CAP, value.coerceIn(0, 240)).apply()
     fun setEmaAlpha(value: Float) = prefs.edit().putFloat(KEY_EMA_ALPHA, value.coerceIn(0.05f, 0.5f)).apply()
     fun setOutlierRatio(value: Float) = prefs.edit().putFloat(KEY_OUTLIER_RATIO, value.coerceIn(2.0f, 8.0f)).apply()
     fun setVsyncSlackMs(value: Float) = prefs.edit().putFloat(KEY_VSYNC_SLACK_MS, value.coerceIn(1.0f, 5.0f)).apply()
@@ -423,7 +419,6 @@ class LsfgPreferences(ctx: Context) {
         private const val KEY_PACING_PRESET = "pacing_preset"
         private const val KEY_VSYNC_ALIGN = "vsync_alignment"
         private const val KEY_VSYNC_OVERRIDE = "vsync_refresh_override"
-        private const val KEY_TARGET_FPS_CAP = "target_fps_cap"
         private const val KEY_EMA_ALPHA = "pacing_ema_alpha"
         private const val KEY_OUTLIER_RATIO = "pacing_outlier_ratio"
         private const val KEY_VSYNC_SLACK_MS = "pacing_vsync_slack_ms"

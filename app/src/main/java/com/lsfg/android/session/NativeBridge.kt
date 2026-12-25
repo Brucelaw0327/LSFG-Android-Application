@@ -85,7 +85,6 @@ object NativeBridge {
         gpuUpscaleFactor: Float,
         gpuSharpness: Float,
         gpuStrength: Float,
-        targetFpsCap: Int,
         emaAlpha: Float,
         outlierRatio: Float,
         vsyncSlackMs: Float,
@@ -212,12 +211,10 @@ object NativeBridge {
 
     /**
      * Hot-apply pacing parameters to the running render loop without tearing
-     * down the Vulkan context. `targetFpsCap` = 0 means no cap. Safe to call
-     * from any thread; all values are stored atomically and picked up on the
-     * next pacing iteration.
+     * down the Vulkan context. Safe to call from any thread; all values are
+     * stored atomically and picked up on the next pacing iteration.
      */
     external fun setPacingParams(
-        targetFpsCap: Int,
         emaAlpha: Float,
         outlierRatio: Float,
         vsyncSlackMs: Float,

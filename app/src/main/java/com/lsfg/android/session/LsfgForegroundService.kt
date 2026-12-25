@@ -1100,7 +1100,6 @@ class LsfgForegroundService : Service() {
                         gpuUpscaleFactor = cfg.gpuUpscaleFactor,
                         gpuSharpness = cfg.gpuSharpness,
                         gpuStrength = cfg.gpuStrength,
-                        targetFpsCap = cfg.targetFpsCap,
                         emaAlpha = pacing.emaAlpha,
                         outlierRatio = pacing.outlierRatio,
                         vsyncSlackMs = pacing.vsyncSlackMs,
@@ -1472,7 +1471,6 @@ class LsfgForegroundService : Service() {
                         gpuUpscaleFactor = cfg.gpuUpscaleFactor,
                         gpuSharpness = cfg.gpuSharpness,
                         gpuStrength = cfg.gpuStrength,
-                        targetFpsCap = cfg.targetFpsCap,
                         emaAlpha = pacing.emaAlpha,
                         outlierRatio = pacing.outlierRatio,
                         vsyncSlackMs = pacing.vsyncSlackMs,
@@ -1766,10 +1764,9 @@ class LsfgForegroundService : Service() {
     }
 
     private fun maxCaptureFps(cfg: com.lsfg.android.prefs.LsfgConfig): Int {
-        val cap = cfg.targetFpsCap.takeIf { it > 0 }
         val refresh = cfg.vsyncRefreshOverride.hz.takeIf { it > 0 }
             ?: requestedOverlayRefreshHz()
-        return (cap ?: refresh ?: 60).coerceIn(15, 120)
+        return (refresh ?: 60).coerceIn(15, 120)
     }
 
     private fun requestedOverlayRefreshHz(): Int? {

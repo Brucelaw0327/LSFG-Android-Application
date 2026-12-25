@@ -193,12 +193,9 @@ fun ParamsFrameGenPacingScreen(nav: NavHostController) {
                     "BALANCED" -> stringResource(R.string.preset_balanced)
                     "LOW_LATENCY" -> stringResource(R.string.preset_low_latency)
                     else -> stringResource(R.string.preset_custom)
-                }) + " · " + stringResource(
+                }                ) + " · " + stringResource(
                     R.string.fmt_vsync,
                     stringResource(if (state.vsyncAlignmentEnabled) R.string.state_on else R.string.state_off),
-                ) + " · " + stringResource(
-                    R.string.fmt_fpscap,
-                    if (state.targetFpsCap > 0) "${state.targetFpsCap}" else stringResource(R.string.state_none),
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = LsfgPrimary,

@@ -60,7 +60,6 @@ private val shared: MutableStateFlow<LsfgConfig> = MutableStateFlow(
         pacingPreset = PacingPreset.BALANCED,
         vsyncAlignmentEnabled = PacingDefaults.VSYNC_ALIGNMENT,
         vsyncRefreshOverride = VsyncRefreshOverride.AUTO,
-        targetFpsCap = PacingDefaults.TARGET_FPS_CAP,
         emaAlpha = PacingDefaults.EMA_ALPHA,
         outlierRatio = PacingDefaults.OUTLIER_RATIO,
         vsyncSlackMs = PacingDefaults.VSYNC_SLACK_MS,
