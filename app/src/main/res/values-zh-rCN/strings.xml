@@ -237,7 +237,6 @@
     <string name="params_fg_desc">帧生成总开关。关闭 = 原始捕获直通（不做插帧）。</string>
     <string name="params_pacing_desc">节奏控制生成帧的时机。默认采用低延迟队列；进阶调节（EMA、离群阈值、队列深度）在游戏内悬浮层菜单中进行。</string>
     <string name="fmt_current_preset">当前预设：%1$s</string>
-    <string name="fmt_vsync">垂直同步对齐：%1$s</string>
     <string name="params_changes_note">更改在下次会话开始时生效。会话进行中时，可打开游戏内抽屉实时调整数值。</string>
     <string name="auto_always_on">常驻所有应用</string>
     <string name="auto_always_on_desc">悬浮球在所有应用和桌面常驻，点开面板即可对当前应用开关插帧</string>
@@ -261,7 +260,6 @@
     <string name="drawer_label_graph">帧节奏曲线图</string>
     <string name="drawer_handle">抽屉把手</string>
     <string name="drawer_end_session">结束会话</string>
-    <string name="drawer_label_vsync">垂直同步对齐节奏</string>
     <string name="drawer_section_advanced">高级</string>
     <string name="drawer_advanced_note">手动更改会将预设切换为自定义。错误配置可能降低流畅度。</string>
     <string name="drawer_label_ema">EMA 平滑系数</string>

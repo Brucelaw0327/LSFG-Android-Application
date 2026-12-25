@@ -42,7 +42,6 @@ import com.lsfg.android.prefs.NpuPostProcessingPreset
 import com.lsfg.android.prefs.OverlayMode
 import com.lsfg.android.prefs.PacingDefaults
 import com.lsfg.android.prefs.PacingPreset
-import com.lsfg.android.prefs.VsyncRefreshOverride
 import java.io.File
 
 /**
@@ -1234,85 +1233,6 @@ class SettingsDrawerOverlay(
             btn.setOnClickListener { applyPreset(presetItems[i].first) }
         }
         paintPresetChips(currentPreset)
-
-        // VSYNC alignment switch + refresh override chip row.
-        parent.addView(switchRow(
-            label = ctx.getString(R.string.drawer_label_vsync),
-            initial = initial.vsyncAlignmentEnabled,
-        ) { on ->
-            prefs.setVsyncAlignmentEnabled(on)
-            // Hot-apply: 0 period disables alignment in the native pacer.
-            if (!on) {
-                runCatching { NativeBridge.setVsyncPeriodNs(0L) }
-            } else {
-                val override = prefs.load().vsyncRefreshOverride
-                if (override != VsyncRefreshOverride.AUTO && override.hz > 0) {
-                    val periodNs = (1_000_000_000.0 / override.hz).toLong()
-                    runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
-                }
-                // ON+AUTO: re-apply the live vsync period detected by OverlayManager.
-                if (prefs.load().vsyncRefreshOverride == VsyncRefreshOverride.AUTO) {
-                    OverlayManager.onVsyncAutoModeSelected()
-                }
-            }
-        })
-
-        val refreshItems = listOf(
-            VsyncRefreshOverride.AUTO to "Auto",
-            VsyncRefreshOverride.HZ_60 to "60",
-            VsyncRefreshOverride.HZ_90 to "90",
-            VsyncRefreshOverride.HZ_120 to "120",
-            VsyncRefreshOverride.HZ_144 to "144",
-        )
-        val refreshBtns = mutableListOf<Button>()
-        fun paintRefreshChips(selected: VsyncRefreshOverride) {
-            refreshBtns.forEachIndexed { i, btn ->
-                val isSel = refreshItems[i].first == selected
-                btn.setTextColor(if (isSel) COLOR_PANEL_BG else COLOR_ON_SURFACE)
-                (btn.background as? GradientDrawable)?.setColor(
-                    if (isSel) COLOR_PRIMARY else COLOR_CHIP_BG,
-                )
-            }
-        }
-        val refreshRow = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(4), 0, dp(8))
-        }
-        refreshItems.forEach { (option, label) ->
-            val btn = Button(ctx).apply {
-                text = label
-                isAllCaps = false
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(10).toFloat()
-                }
-                setPadding(dp(4), dp(4), dp(4), dp(4))
-                setOnClickListener {
-                    prefs.setVsyncRefreshOverride(option)
-                    paintRefreshChips(option)
-                    if (prefs.load().vsyncAlignmentEnabled) {
-                        if (option.hz > 0) {
-                            val periodNs = (1_000_000_000.0 / option.hz).toLong()
-                            runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
-                        } else {
-                            OverlayManager.onVsyncAutoModeSelected()
-                        }
-                    }
-                }
-            }
-            refreshBtns.add(btn)
-            refreshRow.addView(
-                btn,
-                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    leftMargin = dp(2)
-                    rightMargin = dp(2)
-                },
-            )
-        }
-        parent.addView(refreshRow)
-        paintRefreshChips(initial.vsyncRefreshOverride)
 
         // ---- Advanced collapsible ----------------------------------------------------
         val advanced = collapsibleSection(parent, ctx.getString(R.string.drawer_section_advanced), initiallyExpanded = false)

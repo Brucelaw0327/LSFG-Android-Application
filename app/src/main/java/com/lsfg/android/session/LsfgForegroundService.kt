@@ -1759,11 +1759,8 @@ class LsfgForegroundService : Service() {
         engine.startCapture(targetPackage, width, height, maxCaptureFps(cfg))
     }
 
-    private fun maxCaptureFps(cfg: com.lsfg.android.prefs.LsfgConfig): Int {
-        val refresh = cfg.vsyncRefreshOverride.hz.takeIf { it > 0 }
-            ?: requestedOverlayRefreshHz()
-        return (refresh ?: 60).coerceIn(15, 120)
-    }
+    private fun maxCaptureFps(cfg: com.lsfg.android.prefs.LsfgConfig): Int =
+        (requestedOverlayRefreshHz() ?: 60).coerceIn(15, 120)
 
     private fun requestedOverlayRefreshHz(): Int? {
         val surfaceW = lastSurfaceW

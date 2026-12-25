@@ -23,9 +23,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import com.lsfg.android.prefs.LsfgConfig
 import com.lsfg.android.prefs.LsfgPreferences
-import com.lsfg.android.prefs.VsyncRefreshOverride
 import java.util.ArrayDeque
 
 /**
@@ -145,12 +143,12 @@ class OverlayManager(private val ctx: Context) {
         // Let the native pacer align its sleeps to the display's current vsync.
         // Without it two consecutive unlockAndPost calls (gen + real, or two
         // generated) can land in the same SurfaceFlinger slot and one gets
-        // held an extra vsync — visible as periodic stutter. In AUTO mode a
-        // Choreographer observer below tracks live VRR changes; the user can
-        // also disable alignment or force a fixed refresh rate in settings.
-        applyInitialVsyncPeriod(prefs)
+        // held an extra vsync — visible as periodic stutter. A Choreographer
+        // observer below tracks live VRR changes automatically.
+        pushVsyncPeriod(
+            if (requestedRefreshRateHz > 0f) (1_000_000_000.0 / requestedRefreshRateHz).toLong() else 0L
+        )
         startVsyncObserver()
-        activeOverlay = this
         val screenW = metrics.widthPixels
         val screenH = metrics.heightPixels
         overlayWidth = screenW
@@ -541,21 +539,6 @@ class OverlayManager(private val ctx: Context) {
         }
     }
 
-    private fun applyInitialVsyncPeriod(prefs: LsfgConfig) {
-        val effectiveHz = if (!prefs.vsyncAlignmentEnabled) {
-            0f
-        } else if (prefs.vsyncRefreshOverride != VsyncRefreshOverride.AUTO) {
-            prefs.vsyncRefreshOverride.hz.toFloat()
-        } else if (requestedRefreshRateHz > 0f) {
-            requestedRefreshRateHz
-        } else {
-            0f
-        }
-        val periodNs = if (effectiveHz > 0f) (1_000_000_000.0 / effectiveHz).toLong() else 0L
-        reportedVsyncPeriodNs = periodNs
-        runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
-    }
-
     /** Snap a cadence measurement to the nearest supported display mode (±3%). */
     private fun snapRefreshRate(hz: Float): Float {
         var best = hz
@@ -572,15 +555,7 @@ class OverlayManager(private val ctx: Context) {
     }
 
     private fun pushVsyncPeriod(periodNs: Long) {
-        val prefs = LsfgPreferences(ctx).load()
-        if (!prefs.vsyncAlignmentEnabled || prefs.vsyncRefreshOverride != VsyncRefreshOverride.AUTO) {
-            return
-        }
         runCatching { NativeBridge.setVsyncPeriodNs(periodNs) }
-    }
-
-    private fun applyAutoVsyncPeriod() {
-        if (reportedVsyncPeriodNs > 0L) pushVsyncPeriod(reportedVsyncPeriodNs)
     }
 
     private fun startVsyncObserver() {
@@ -684,7 +659,6 @@ class OverlayManager(private val ctx: Context) {
         internalInsetsListener?.let { removeEmptyInternalInsets(r, it) }
         internalInsetsListener = null
         stopVsyncObserver()
-        activeOverlay = null
         reportedVsyncPeriodNs = 0L
         runCatching { NativeBridge.setVsyncPeriodNs(0L) }
         runCatching { producerSurface?.release() }
@@ -1014,12 +988,5 @@ class OverlayManager(private val ctx: Context) {
 
     companion object {
         private const val TAG = "OverlayManager"
-
-        @Volatile private var activeOverlay: OverlayManager? = null
-
-        /** Re-apply the live vsync period when settings switch back to AUTO. */
-        fun onVsyncAutoModeSelected() {
-            activeOverlay?.applyAutoVsyncPeriod()
-        }
     }
 }

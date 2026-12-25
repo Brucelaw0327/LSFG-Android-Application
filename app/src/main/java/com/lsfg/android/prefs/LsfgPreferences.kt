@@ -46,8 +46,6 @@ data class LsfgConfig(
     val gpuSharpness: Float,
     val gpuStrength: Float,
     val pacingPreset: PacingPreset,
-    val vsyncAlignmentEnabled: Boolean,
-    val vsyncRefreshOverride: VsyncRefreshOverride,
     val emaAlpha: Float,
     val outlierRatio: Float,
     val queueDepth: Int,
@@ -158,19 +156,6 @@ enum class PacingPreset(val prefValue: String) {
     }
 }
 
-enum class VsyncRefreshOverride(val prefValue: String, val hz: Int) {
-    AUTO("auto", 0),
-    HZ_60("60", 60),
-    HZ_90("90", 90),
-    HZ_120("120", 120),
-    HZ_144("144", 144);
-
-    companion object {
-        fun fromPref(value: String?): VsyncRefreshOverride =
-            values().firstOrNull { it.prefValue == value } ?: AUTO
-    }
-}
-
 enum class GpuPostProcessingMethod(val prefValue: String, val nativeValue: Int) {
     FSR1_EASU_RCAS("fsr1_easu_rcas", 0),
     AMD_CAS("amd_cas", 1),
@@ -199,7 +184,6 @@ object PacingDefaults {
     const val EMA_ALPHA: Float = 0.2f
     const val OUTLIER_RATIO: Float = 3.0f
     const val QUEUE_DEPTH: Int = 2
-    const val VSYNC_ALIGNMENT: Boolean = true
 
     data class Params(val emaAlpha: Float, val outlierRatio: Float, val queueDepth: Int)
 
@@ -249,8 +233,6 @@ class LsfgPreferences(ctx: Context) {
         gpuSharpness = prefs.getFloat(KEY_GPU_SHARPNESS, 0.5f).coerceIn(0f, 1f),
         gpuStrength = prefs.getFloat(KEY_GPU_STRENGTH, 0.5f).coerceIn(0f, 1f),
         pacingPreset = PacingPreset.fromPref(prefs.getString(KEY_PACING_PRESET, null)),
-        vsyncAlignmentEnabled = prefs.getBoolean(KEY_VSYNC_ALIGN, PacingDefaults.VSYNC_ALIGNMENT),
-        vsyncRefreshOverride = VsyncRefreshOverride.fromPref(prefs.getString(KEY_VSYNC_OVERRIDE, null)),
         emaAlpha = prefs.getFloat(KEY_EMA_ALPHA, PacingDefaults.EMA_ALPHA).coerceIn(0.05f, 0.5f),
         outlierRatio = prefs.getFloat(KEY_OUTLIER_RATIO, PacingDefaults.OUTLIER_RATIO).coerceIn(2.0f, 8.0f),
         queueDepth = prefs.getInt(KEY_QUEUE_DEPTH, PacingDefaults.QUEUE_DEPTH).coerceIn(2, 6),
@@ -352,10 +334,6 @@ class LsfgPreferences(ctx: Context) {
     fun setPacingPreset(value: PacingPreset) = prefs.edit()
         .putString(KEY_PACING_PRESET, value.prefValue)
         .apply()
-    fun setVsyncAlignmentEnabled(value: Boolean) = prefs.edit().putBoolean(KEY_VSYNC_ALIGN, value).apply()
-    fun setVsyncRefreshOverride(value: VsyncRefreshOverride) = prefs.edit()
-        .putString(KEY_VSYNC_OVERRIDE, value.prefValue)
-        .apply()
     fun setEmaAlpha(value: Float) = prefs.edit().putFloat(KEY_EMA_ALPHA, value.coerceIn(0.05f, 0.5f)).apply()
     fun setOutlierRatio(value: Float) = prefs.edit().putFloat(KEY_OUTLIER_RATIO, value.coerceIn(2.0f, 8.0f)).apply()
     fun setQueueDepth(value: Int) = prefs.edit().putInt(KEY_QUEUE_DEPTH, value.coerceIn(2, 6)).apply()
@@ -405,8 +383,6 @@ class LsfgPreferences(ctx: Context) {
         private const val KEY_GPU_SHARPNESS = "gpu_sharpness"
         private const val KEY_GPU_STRENGTH = "gpu_strength"
         private const val KEY_PACING_PRESET = "pacing_preset"
-        private const val KEY_VSYNC_ALIGN = "vsync_alignment"
-        private const val KEY_VSYNC_OVERRIDE = "vsync_refresh_override"
         private const val KEY_EMA_ALPHA = "pacing_ema_alpha"
         private const val KEY_OUTLIER_RATIO = "pacing_outlier_ratio"
         private const val KEY_QUEUE_DEPTH = "pacing_queue_depth"

@@ -11,7 +11,6 @@ import com.lsfg.android.prefs.NpuPostProcessingPreset
 import com.lsfg.android.prefs.OverlayMode
 import com.lsfg.android.prefs.PacingDefaults
 import com.lsfg.android.prefs.PacingPreset
-import com.lsfg.android.prefs.VsyncRefreshOverride
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -57,8 +56,6 @@ private val shared: MutableStateFlow<LsfgConfig> = MutableStateFlow(
         gpuSharpness = 0.5f,
         gpuStrength = 0.5f,
         pacingPreset = PacingPreset.LOW_LATENCY,
-        vsyncAlignmentEnabled = PacingDefaults.VSYNC_ALIGNMENT,
-        vsyncRefreshOverride = VsyncRefreshOverride.AUTO,
         emaAlpha = PacingDefaults.EMA_ALPHA,
         outlierRatio = PacingDefaults.OUTLIER_RATIO,
         queueDepth = PacingDefaults.QUEUE_DEPTH,

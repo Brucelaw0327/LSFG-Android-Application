@@ -237,7 +237,6 @@
     <string name="params_fg_desc">Master switch for frame generation. Off = raw capture passthrough (no interpolation).</string>
     <string name="params_pacing_desc">Pacing controls when generated frames are delivered. Low latency is the default; advanced tuning (EMA, outlier ratio, queue depth) lives in the in-game overlay menu.</string>
     <string name="fmt_current_preset">Current preset: %1$s</string>
-    <string name="fmt_vsync">VSync alignment: %1$s</string>
     <string name="params_changes_note">Changes take effect when the next session starts. While a session is running, open the in-game drawer to tweak values live.</string>
     <string name="auto_always_on">Show on all apps</string>
     <string name="auto_always_on_desc">The floating dot stays on every app and the launcher; open its panel to toggle frame generation for whatever is in front.</string>
@@ -261,7 +260,6 @@
     <string name="drawer_label_graph">Frame pacing graph</string>
     <string name="drawer_handle">Drawer handle</string>
     <string name="drawer_end_session">End session</string>
-    <string name="drawer_label_vsync">VSync-aligned pacing</string>
     <string name="drawer_section_advanced">Advanced</string>
     <string name="drawer_advanced_note">Manual changes switch the preset to Custom. Misconfiguration may reduce smoothness.</string>
     <string name="drawer_label_ema">EMA smoothing</string>

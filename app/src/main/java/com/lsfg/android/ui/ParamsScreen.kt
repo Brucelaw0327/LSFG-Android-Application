@@ -181,10 +181,7 @@ fun ParamsFrameGenPacingScreen(nav: NavHostController) {
                 text = stringResource(R.string.fmt_current_preset, when (state.pacingPreset.name) {
                     "LOW_LATENCY" -> stringResource(R.string.preset_low_latency)
                     else -> stringResource(R.string.preset_custom)
-                }) + " · " + stringResource(
-                    R.string.fmt_vsync,
-                    stringResource(if (state.vsyncAlignmentEnabled) R.string.state_on else R.string.state_off),
-                ),
+                }),
                 style = MaterialTheme.typography.bodySmall,
                 color = LsfgPrimary,
             )
