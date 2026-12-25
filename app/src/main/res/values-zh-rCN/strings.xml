@@ -253,7 +253,7 @@
     <string name="dll_extracting">正在提取并转换着色器…</string>
     <string name="dll_source">来源</string>
     <string name="dll_pick_hint">请从你 Steam 正版 Lossless Scaling 的安装目录中选取 lsfg-vk.dll。</string>
-    <string name="hud_fps_stats">真实 %1$s 帧/s · 总计 %2$s 帧/s（延迟 %3$s ms · 队列 %4$s ms）</string>
+    <string name="hud_fps_stats">真实 %1$s 帧/s · 总计 %2$s 帧/s · 屏幕 %5$s Hz（延迟 %3$s ms · 队列 %4$s ms）</string>
     <string name="bench_remaining">%1$s · 剩余 %2$d 秒</string>
     <string name="bench_precision">精度：%1$s</string>
     <string name="legal_important">重要提示</string>

@@ -78,6 +78,7 @@ class OverlayManager(private val ctx: Context) {
     @Volatile
     private var surfaceLostListener: (() -> Unit)? = null
     private var requestedRefreshRateHz: Float = 0f
+    @Volatile private var liveRefreshRateHz: Float = 0f
     private var overlayWidth: Int = 0
     private var overlayHeight: Int = 0
 
@@ -135,6 +136,7 @@ class OverlayManager(private val ctx: Context) {
         wm.defaultDisplay.getRealMetrics(metrics)
         @Suppress("DEPRECATION")
         requestedRefreshRateHz = wm.defaultDisplay.refreshRate
+        liveRefreshRateHz = requestedRefreshRateHz
         // Let the native pacer align its sleeps to the display's current vsync.
         // Without it two consecutive unlockAndPost calls (gen + real, or two
         // generated) can land in the same SurfaceFlinger slot and one gets
@@ -455,10 +457,12 @@ class OverlayManager(private val ctx: Context) {
         val v = fpsView ?: return
         val queueMs = runCatching { NativeBridge.getAverageQueueMs() }.getOrDefault(0.0)
         val latencyMs = runCatching { NativeBridge.getAverageLatencyMs() }.getOrDefault(0.0)
+        val screenHz = liveRefreshRateHz
+        val screenLabel = if (screenHz > 0f) "%.0f".format(screenHz) else "?"
         val text = ctx.getString(
             R.string.hud_fps_stats,
             "%.1f".format(capturedFps), "%.1f".format(postedFps),
-            "%.1f".format(latencyMs), "%.1f".format(queueMs),
+            "%.1f".format(latencyMs), "%.1f".format(queueMs), screenLabel,
         )
         v.post { v.text = text }
     }
@@ -576,6 +580,7 @@ class OverlayManager(private val ctx: Context) {
                         if (vsyncDeltas.size == 8) {
                             val sorted = vsyncDeltas.sorted()
                             val median = sorted[sorted.size / 2]
+                            liveRefreshRateHz = (1e9 / median).toFloat()
                             val prev = reportedVsyncPeriodNs
                             // 5% deadband avoids flapping on frame jitter.
                             if (prev <= 0L || kotlin.math.abs(median - prev) * 20 >= prev) {
