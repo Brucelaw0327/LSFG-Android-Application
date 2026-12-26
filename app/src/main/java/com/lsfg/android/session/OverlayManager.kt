@@ -467,18 +467,8 @@ class OverlayManager(private val ctx: Context) {
         val v = fpsView ?: return
         val queueMs = runCatching { NativeBridge.getAverageQueueMs() }.getOrDefault(0.0)
         val latencyMs = runCatching { NativeBridge.getAverageLatencyMs() }.getOrDefault(0.0)
-        val peakHz = requestedRefreshRateHz
-        val liveHz = liveRefreshRateHz
-        // ColorOS halves the render rate (165 -> 82.5 Hz) on touch while the
-        // hardware vsync stays at 165 Hz. Show the panel peak as the primary
-        // number and append the transient VRR rate when it drops, so the HUD
-        // does not jump to "83" on every tap.
-        val screenLabel = when {
-            peakHz <= 0f -> if (liveHz > 0f) "%.0f".format(liveHz) else "?"
-            liveHz > 0f && liveHz < peakHz * 0.9f ->
-                "%.0f/%.0f".format(peakHz, liveHz)
-            else -> "%.0f".format(peakHz)
-        }
+        val screenHz = liveRefreshRateHz
+        val screenLabel = if (screenHz > 0f) "%.0f".format(screenHz) else "?"
         val text = ctx.getString(
             R.string.hud_fps_stats,
             "%.1f".format(capturedFps), "%.1f".format(postedFps),
@@ -597,13 +587,7 @@ class OverlayManager(private val ctx: Context) {
                             // for the HUD or the native pacer.
                             val hz = snapRefreshRate((1e9 / median).toFloat())
                             liveRefreshRateHz = hz
-                            // Pin the native pacer to the hardware vsync period
-                            // (the panel's peak mode). ColorOS VRR may halve the
-                            // render rate to 82.5 Hz on touch while vsync stays
-                            // at 165 Hz; following that transient value would
-                            // make the pacer flap on every tap.
-                            val pacerHz = if (requestedRefreshRateHz > 0f) requestedRefreshRateHz else hz
-                            val periodNs = (1_000_000_000.0 / pacerHz).toLong()
+                            val periodNs = (1_000_000_000.0 / hz).toLong()
                             val prev = reportedVsyncPeriodNs
                             // 5% deadband avoids flapping on frame jitter.
                             if (prev <= 0L || kotlin.math.abs(periodNs - prev) * 20 >= prev) {
@@ -611,7 +595,7 @@ class OverlayManager(private val ctx: Context) {
                                 pushVsyncPeriod(periodNs)
                                 Log.i(
                                     TAG,
-                                    "pinned pacer period ${periodNs}ns (${"%.1f".format(pacerHz)}Hz), live VRR ${"%.1f".format(hz)}Hz",
+                                    "active vsync period ${periodNs}ns (${"%.1f".format(hz)}Hz)",
                                 )
                             }
                         }
