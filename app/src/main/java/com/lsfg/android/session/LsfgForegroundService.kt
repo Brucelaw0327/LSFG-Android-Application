@@ -593,8 +593,10 @@ class LsfgForegroundService : Service() {
             if (shuttingDown) return@post
             LsfgLog.i(TAG, "touch released - restoring framegen overlay")
             if (!overlayHiddenForBackground) {
+                // setWindowHidden(false) already moves the overlay back on-screen
+                // synchronously; an extra bringToFront() caused a second full
+                // window relayout on every touch release.
                 runCatching { overlay?.setWindowHidden(false) }
-                runCatching { overlay?.bringToFront() }
                 // Drawer is no longer hidden by parking, but re-front it so it
                 // stays above the just-restored framegen overlay.
                 runCatching { drawer?.bringToFront() }
@@ -876,8 +878,12 @@ class LsfgForegroundService : Service() {
         sessionGeneration++
         val captureSource = CaptureSource.fromPref(intent.getStringExtra(EXTRA_CAPTURE_SOURCE))
         val isPrivilegedCapture = captureSource == CaptureSource.SHIZUKU || captureSource == CaptureSource.ROOT
-        runCatching { NativeBridge.setShizukuTimingEnabled(isPrivilegedCapture) }
-            .onFailure { LsfgLog.w(TAG, "setShizukuTimingEnabled($isPrivilegedCapture) failed", it) }
+        // Only Shizuku exposes a real per-frame timing source. Root capture's
+        // 8ms polling loop reports its own period, which poisoned the native
+        // capture-interval EMA and collapsed posted FPS to 2-5.
+        val useShizukuTiming = captureSource == CaptureSource.SHIZUKU
+        runCatching { NativeBridge.setShizukuTimingEnabled(useShizukuTiming) }
+            .onFailure { LsfgLog.w(TAG, "setShizukuTimingEnabled($useShizukuTiming) failed", it) }
         val usesMediaProjectionVideo = captureSource == CaptureSource.MEDIA_PROJECTION
         // Pick the FGS type that matches what we'll actually do this session.
         // - MediaProjection capture → FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION,

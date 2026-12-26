@@ -537,17 +537,22 @@ class OverlayManager(private val ctx: Context) {
         if (windowHiddenOffscreen == hidden) return
         val r = root ?: return
         windowHiddenOffscreen = hidden
-        r.post {
-            val lp = r.layoutParams as? WindowManager.LayoutParams ?: return@post
-            lp.x = if (hidden) -overlayWidth else 0
-            runCatching { hostWindowManager?.updateViewLayout(r, lp) }
-                .onSuccess { reassertEmptyTouchableRegion(r) }
-                .onFailure { Log.w(TAG, "setWindowHidden updateViewLayout failed", it) }
-        }
+        // All callers are on the main looper; updating synchronously avoids a
+        // second full-window relayout racing with a following bringToFront().
+        val lp = r.layoutParams as? WindowManager.LayoutParams ?: return
+        lp.x = if (hidden) -overlayWidth else 0
+        runCatching { hostWindowManager?.updateViewLayout(r, lp) }
+            .onSuccess { reassertEmptyTouchableRegion(r) }
+            .onFailure { Log.w(TAG, "setWindowHidden updateViewLayout failed", it) }
     }
 
-    /** Snap a cadence measurement to the nearest supported display mode (±3%). */
-    private fun snapRefreshRate(hz: Float): Float {
+    /**
+     * Snap a cadence measurement to the nearest supported display mode (±3%).
+     * Returns null when the measurement does not match a real panel mode —
+     * e.g. ColorOS VRR halving 165 -> 82.5 Hz keeps vsync at 165 Hz, so that
+     * transient render rate must never be pushed to the native pacer.
+     */
+    private fun snapRefreshRate(hz: Float): Float? {
         var best = hz
         var bestErr = Float.MAX_VALUE
         for (candidate in supportedRefreshRates) {
@@ -558,7 +563,7 @@ class OverlayManager(private val ctx: Context) {
                 best = candidate
             }
         }
-        return if (bestErr <= 0.03f) best else hz
+        return if (bestErr <= 0.03f) best else null
     }
 
     private fun pushVsyncPeriod(periodNs: Long) {
@@ -585,18 +590,23 @@ class OverlayManager(private val ctx: Context) {
                             // Choreographer frame timestamps jitter by ~1-2%;
                             // snap to the display's real mode before using either
                             // for the HUD or the native pacer.
-                            val hz = snapRefreshRate((1e9 / median).toFloat())
-                            liveRefreshRateHz = hz
-                            val periodNs = (1_000_000_000.0 / hz).toLong()
-                            val prev = reportedVsyncPeriodNs
-                            // 5% deadband avoids flapping on frame jitter.
-                            if (prev <= 0L || kotlin.math.abs(periodNs - prev) * 20 >= prev) {
-                                reportedVsyncPeriodNs = periodNs
-                                pushVsyncPeriod(periodNs)
-                                Log.i(
-                                    TAG,
-                                    "active vsync period ${periodNs}ns (${"%.1f".format(hz)}Hz)",
-                                )
+                            val measuredHz = (1e9 / median).toFloat()
+                            val snappedHz = snapRefreshRate(measuredHz)
+                            // HUD follows live VRR, but the pacer only follows
+                            // rates that match a real panel mode.
+                            liveRefreshRateHz = measuredHz
+                            if (snappedHz != null) {
+                                val periodNs = (1_000_000_000.0 / snappedHz).toLong()
+                                val prev = reportedVsyncPeriodNs
+                                // 5% deadband avoids flapping on frame jitter.
+                                if (prev <= 0L || kotlin.math.abs(periodNs - prev) * 20 >= prev) {
+                                    reportedVsyncPeriodNs = periodNs
+                                    pushVsyncPeriod(periodNs)
+                                    Log.i(
+                                        TAG,
+                                        "active vsync period ${periodNs}ns (${"%.1f".format(snappedHz)}Hz)",
+                                    )
+                                }
                             }
                         }
                     }
