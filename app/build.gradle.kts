@@ -21,8 +21,8 @@ android {
         applicationId = "com.lsfg.android"
         minSdk = 34
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.2.0"
+        versionCode = 9
+        versionName = "0.2.1"
 
         // ABI filtering is handled by the splits { abi } block below (arm64-v8a
         // only). Setting ndk.abiFilters here as well is a Gradle conflict
