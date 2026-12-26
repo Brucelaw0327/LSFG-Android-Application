@@ -1768,7 +1768,11 @@ class LsfgForegroundService : Service() {
         return runCatching {
             val wm = getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager
             @Suppress("DEPRECATION")
-            wm.defaultDisplay.refreshRate.toInt()
+            val peak = wm.defaultDisplay.supportedModes
+                .map { it.refreshRate }
+                .filter { it > 0f }
+                .maxOrNull() ?: wm.defaultDisplay.refreshRate
+            peak.toInt()
         }.getOrNull()
     }
 
